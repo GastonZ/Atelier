@@ -34,6 +34,13 @@ jobs:
           GOOS=linux   GOARCH=amd64 go build -trimpath -ldflags "$LDFLAGS" -o dist/dragon_atelier-linux-amd64 ./cmd/atelier
           GOOS=darwin  GOARCH=arm64 go build -trimpath -ldflags "$LDFLAGS" -o dist/dragon_atelier-darwin-arm64 ./cmd/atelier
 
+      # The setup manifest ships as a release asset so a wrong package id can be
+      # corrected by publishing a release, without anyone downloading a new
+      # binary. Installed copies fetch it from /releases/latest/download/ and
+      # fall back to the embedded document when offline.
+      - name: Publish the setup manifest
+        run: cp internal/packs/manifest.yaml dist/manifest.yaml
+
       - name: Publish to Release
         uses: softprops/action-gh-release@v2
         with:
