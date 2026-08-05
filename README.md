@@ -126,6 +126,42 @@ edit — no rebuild.
 
 ## Install
 
+### Never installed anything like this? Paste this into any AI chat
+
+You do not need to know what a terminal is. Open whatever AI assistant you
+already use — ChatGPT in a browser, Claude, Codex, anything — and paste the
+block below. It carries the exact steps, so the assistant walks you through them
+instead of guessing.
+
+```text
+Necesito ayuda para instalar un programa llamado Dragon Atelier en mi Windows.
+No sé de programación, así que explicame cada paso de forma simple y esperá mi
+respuesta antes de seguir al siguiente. Si podés ejecutar comandos en mi
+computadora, hacelo vos. Si no podés, dictame qué hacer y ayudame si algo falla.
+
+Estos son los pasos exactos. No busques otros ni cambies las direcciones:
+
+1. Abrir esta página: https://github.com/GastonZ/Atelier/releases/latest
+2. Descargar el archivo llamado: dragon_atelier-windows-amd64.exe
+3. Crear una carpeta en Documentos llamada "Dragon Atelier" y mover el archivo ahí.
+4. Hacer doble clic en el archivo.
+
+IMPORTANTE — avisame de esto ANTES de que descargue:
+Windows va a mostrar una pantalla azul que dice "Windows protegió su PC".
+Aparece porque el programa no está firmado digitalmente, o sea que Windows no
+puede confirmar quién lo publicó. No significa que sea peligroso. Para continuar
+hay que hacer clic en "Más información" y después en "Ejecutar de todas formas".
+
+Si en cambio Windows lo bloquea y no aparece ninguna opción para continuar,
+significa que tiene activado "Control de aplicaciones inteligente". En ese caso
+avisame que pare y que le pida ayuda a la persona que me pasó el programa. No me
+digas cómo desactivar esa protección.
+
+Cuando el programa abra, va a mostrar una pantalla con un dragón y la opción
+"Empezá acá - instalar todo". Ahí termina tu trabajo: el resto lo hace el
+programa solo.
+```
+
 ### Download (recommended)
 
 Grab the latest prebuilt binary from the [**Releases**](https://github.com/GastonZ/Atelier/releases/latest) page — no Go toolchain required:
