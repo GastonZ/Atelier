@@ -7,8 +7,8 @@ import (
 	"github.com/charmbracelet/bubbles/list"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/gastonz/atelier/internal/actions"
-	"github.com/gastonz/atelier/internal/config"
 	"github.com/gastonz/atelier/internal/audio"
+	"github.com/gastonz/atelier/internal/config"
 	"github.com/gastonz/atelier/internal/engram"
 	"github.com/gastonz/atelier/internal/git"
 	"github.com/gastonz/atelier/internal/nowplaying"
@@ -26,6 +26,49 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.Height = msg.Height
 		m = m.initOrUpdateProjectList()
 		return m, nil
+
+	case setupManifestMsg:
+		m.setup.loading = false
+		if msg.err != nil {
+			m.setup.err = msg.err
+			return m, nil
+		}
+		m.setup.manifest = msg.manifest
+		m.setup.origin = msg.origin
+		m.setup.packs = msg.manifest.Packs
+		m.setup.state = msg.state
+		return m, nil
+
+	case setupPlanMsg:
+		m.setup.loading = false
+		if msg.err != nil {
+			m.setup.err = msg.err
+			return m, nil
+		}
+		m.setup.err = nil
+		m.setup.plan = msg.plan
+		m.Screen = ScreenSetupPreflight
+		return m, nil
+
+	case setupEventMsg:
+		m.setup.events = append(m.setup.events, msg.event)
+		return m, waitForSetupMsg(m.setup.eventCh, m.setup.doneCh)
+
+	case setupDoneMsg:
+		m.setup.report = msg.report
+		m.setup.state = msg.state
+		// A login the runner could not perform is not a failure — it is a step
+		// that needs the terminal, which only this loop can hand over.
+		m.setup.pendingLogins = pendingLogins(msg.report)
+		if len(m.setup.pendingLogins) > 0 {
+			m.Screen = ScreenSetupAuth
+		} else {
+			m.Screen = ScreenSetupDone
+		}
+		return m, persistStateCmd(m.setup.deps.StatePath, msg.state)
+
+	case setupAuthDoneMsg:
+		return m.handleSetupAuthDone(msg)
 
 	case projectsLoadedMsg:
 		if msg.err != nil {
@@ -488,6 +531,8 @@ func RunWithDailyPack(
 	m := NewWithDailyPack(reg, op, cb, scanner, watcher, prices, cfg, engramCl, statusR, logR)
 	m = InjectNowPlaying(m, np)
 	m = InjectAudio(m, an)
+	m = m.WithSetup(ProductionSetupDeps())
+	m = m.LoadSetupState()
 	p := tea.NewProgram(m, tea.WithAltScreen())
 	_, err := p.Run()
 	return err

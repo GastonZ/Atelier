@@ -55,6 +55,18 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.handleProjectHistoryKeys(msg)
 	case ScreenDiskUsage:
 		return m.handleDiskUsageKeys(msg)
+	case ScreenSetupPack:
+		return m.handleSetupPackKeys(msg)
+	case ScreenSetupPreflight:
+		return m.handleSetupPreflightKeys(msg)
+	case ScreenSetupProgress:
+		return m.handleSetupProgressKeys(msg)
+	case ScreenSetupDone:
+		return m.handleSetupDoneKeys(msg)
+	case ScreenSetupWizard:
+		return m.handleSetupWizardKeys(msg)
+	case ScreenSetupAuth:
+		return m.handleSetupAuthKeys(msg)
 	case ScreenLaunchers:
 		return m.handleLauncherKeys(msg)
 	case ScreenLauncherForm:
@@ -82,6 +94,9 @@ func (m Model) handleWelcomeKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case msg.Type == tea.KeyRunes && string(msg.Runes) == "l":
 		// l opens the agent-launcher manager
 		return m.enterLaunchers(), nil
+	case msg.Type == tea.KeyRunes && string(msg.Runes) == "s":
+		// s opens guided setup — the first thing a new user should press
+		return m.startSetup()
 	case msg.Type == tea.KeyEsc:
 		// no-op on Welcome — S6.8
 		return m, nil

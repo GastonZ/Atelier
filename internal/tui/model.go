@@ -9,12 +9,13 @@ import (
 	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/gastonz/atelier/internal/actions"
-	"github.com/gastonz/atelier/internal/config"
 	"github.com/gastonz/atelier/internal/audio"
+	"github.com/gastonz/atelier/internal/config"
 	"github.com/gastonz/atelier/internal/engram"
 	"github.com/gastonz/atelier/internal/git"
 	"github.com/gastonz/atelier/internal/nowplaying"
 	"github.com/gastonz/atelier/internal/registry"
+	"github.com/gastonz/atelier/internal/setup"
 	"github.com/gastonz/atelier/internal/transcripts"
 )
 
@@ -52,6 +53,18 @@ const (
 	ScreenLauncherForm
 	// ScreenMemoryLink shows the picker that maps a project to an engram project key.
 	ScreenMemoryLink
+	// ScreenSetupPack asks what the machine will be used for and picks a pack.
+	ScreenSetupPack
+	// ScreenSetupPreflight shows the whole plan before anything is written.
+	ScreenSetupPreflight
+	// ScreenSetupProgress streams installation progress.
+	ScreenSetupProgress
+	// ScreenSetupDone summarises the run, including anything that failed.
+	ScreenSetupDone
+	// ScreenSetupWizard collects the first project so setup ends somewhere useful.
+	ScreenSetupWizard
+	// ScreenSetupAuth hands the terminal to a browser login flow.
+	ScreenSetupAuth
 )
 
 // HistoryEntry is one item in the unified git+SDD history list.
@@ -93,7 +106,7 @@ type Model struct {
 	ListInited bool               // exported for tests — true once list has been sized & seeded
 
 	// --- selection (ScreenProjectActions, ScreenConfirmDelete) ---
-	SelectedID   string // exported for tests — UUID of project the action/delete targets
+	SelectedID string // exported for tests — UUID of project the action/delete targets
 	// ActionCursor range: 0-7.
 	// 0=Claude Code, 1=VS Code, 2=PowerShell, 3=Copy Path, 4=Memory, 5=History, 6=Disk, 7=Borrar
 	ActionCursor int
@@ -136,14 +149,14 @@ type Model struct {
 	memoryLinkErr     string               // load/persist error
 
 	// --- agent monitor state ---
-	agentSessions    []transcripts.Session // active sessions, sorted mtime-desc
-	AgentTileCursor  int                   // exported for tests — index into agentSessions
-	agentExpanded    map[string]bool        // sessionID → sub-agent group expanded?
-	AgentZoomedID    string                // exported for tests — empty when not zoomed
-	AgentFlash       string                // exported for tests — transient error/warning
-	agentFlashUntil  time.Time             // auto-clear flash after N seconds
-	watcherCancel    func()                // closes watcher when leaving ScreenAgentMonitor
-	watcherCancelSet bool                  // tracks whether cancel was called (for tests)
+	agentSessions    []transcripts.Session    // active sessions, sorted mtime-desc
+	AgentTileCursor  int                      // exported for tests — index into agentSessions
+	agentExpanded    map[string]bool          // sessionID → sub-agent group expanded?
+	AgentZoomedID    string                   // exported for tests — empty when not zoomed
+	AgentFlash       string                   // exported for tests — transient error/warning
+	agentFlashUntil  time.Time                // auto-clear flash after N seconds
+	watcherCancel    func()                   // closes watcher when leaving ScreenAgentMonitor
+	watcherCancelSet bool                     // tracks whether cancel was called (for tests)
 	agentWatcherCh   <-chan transcripts.Event // stored channel returned by Watch; used for drain re-queuing
 
 	// --- replay state ---
@@ -169,34 +182,59 @@ type Model struct {
 	memoryViewport   viewport.Model       // detail body scroll
 
 	// --- ScreenProjects extension ---
-	projectFilterText string              // mirror of ScreenProjects filter input
+	projectFilterText string                // mirror of ScreenProjects filter input
 	gitStatusCache    map[string]git.Status // keyed by tomo Path; no TTL; refresh on 'r'
 	gitStatusLoading  bool                  // while fan-out in flight
 
 	// --- ScreenProjectHistory state ---
-	historyEntries      []HistoryEntry  // merged + sorted (date desc; sdd below git on same date)
-	historyCursor       int             // index in entries when in list mode
-	historyViewingRef   string          // "" = list mode; commit hash or sdd id = detail mode
-	historyDetailBody   string          // git show output OR archive content for viewport
-	historyLoading      bool            // spinner while load in flight
+	historyEntries       []HistoryEntry // merged + sorted (date desc; sdd below git on same date)
+	historyCursor        int            // index in entries when in list mode
+	historyViewingRef    string         // "" = list mode; commit hash or sdd id = detail mode
+	historyDetailBody    string         // git show output OR archive content for viewport
+	historyLoading       bool           // spinner while load in flight
 	historyDetailLoading bool           // spinner while detail load in flight
-	historyError        string          // error flash
-	historyList         list.Model      // bubbles/list for entries
-	historyViewport     viewport.Model  // detail scroll
+	historyError         string         // error flash
+	historyList          list.Model     // bubbles/list for entries
+	historyViewport      viewport.Model // detail scroll
 
 	// --- ScreenDiskUsage state ---
-	diskEngramBytes        int64             // ~/.engram/*.db* total
+	diskEngramBytes         int64            // ~/.engram/*.db* total
 	diskClaudeProjectsTotal int64            // ~/.claude/projects/ total
-	diskPerTomo            map[string]int64  // keyed by tomo ID; 0 = "Sin crónica"
-	diskCursor             int               // selected disk row
-	diskLoading            bool              // spinner while WalkDir in flight
-	diskError              string            // error flash
+	diskPerTomo             map[string]int64 // keyed by tomo ID; 0 = "Sin crónica"
+	diskCursor              int              // selected disk row
+	diskLoading             bool             // spinner while WalkDir in flight
+	diskError               string           // error flash
+
+	// --- ScreenSetup* state (guided setup) ---
+	setup       setupState      // manifest, plan, progress, deps
+	SetupCursor int             // exported for tests — pack choice / plan scroll
+	wizardName  textinput.Model // first-project name
+	wizardPath  textinput.Model // first-project location
+	WizardField int             // exported for tests — 0=name, 1=path
+}
+
+// WithSetup returns a copy of the model wired for guided setup.
+// Kept separate from the constructors so their signatures do not keep growing.
+func (m Model) WithSetup(deps SetupDeps) Model {
+	m.setup.deps = deps
+	m.setup.eventCh = make(chan setup.Event, 32)
+	m.setup.doneCh = make(chan setupFinished, 1)
+	return m
 }
 
 // New returns a Model wired with the production-or-mock dependencies.
 // main.go calls tui.New(registry.NewFileRegistry(), actions.NewOpener(), actions.NewClipboard()).
 // Tests inject mocks.
 func New(reg registry.Registry, op actions.Opener, cb actions.Clipboard) Model {
+	wizName := textinput.New()
+	wizName.Placeholder = "Mi tienda de ropa"
+	wizName.Prompt = "> "
+	wizName.CharLimit = 64
+
+	wizPath := textinput.New()
+	wizPath.Prompt = "> "
+	wizPath.CharLimit = 1024
+
 	name := textinput.New()
 	name.Placeholder = "Nombre del tomo"
 	name.Prompt = "> "
@@ -238,6 +276,8 @@ func New(reg registry.Registry, op actions.Opener, cb actions.Clipboard) Model {
 		launcherArgsInput:  lArgs,
 		launcherEditIndex:  -1,
 		configPath:         config.DefaultAtelierConfigPath(),
+		wizardName:         wizName,
+		wizardPath:         wizPath,
 	}
 }
 
@@ -465,7 +505,9 @@ func (m Model) callWatcherCancel() Model {
 func (m Model) GitStatusCache() map[string]git.Status { return m.gitStatusCache }
 
 // DiskLoaded returns true if the disk usage data has been loaded (exported for tests).
-func (m Model) DiskLoaded() bool { return m.diskLoading == false && m.diskEngramBytes > 0 || m.diskPerTomo != nil }
+func (m Model) DiskLoaded() bool {
+	return m.diskLoading == false && m.diskEngramBytes > 0 || m.diskPerTomo != nil
+}
 
 // MemoryLoading returns true if memory is currently loading.
 func (m Model) MemoryLoading() bool { return m.memoryLoading }
@@ -599,7 +641,10 @@ func SetHistoryViewingRefForTest(m Model, ref string) Model {
 
 // DrainProjectsLoaded drives the loadProjectsCmd and feeds the result back into Update,
 // ensuring m.projects is populated before test assertions run.
-func DrainProjectsLoaded(t interface{ Helper(); Fatalf(string, ...interface{}) }, m Model) Model {
+func DrainProjectsLoaded(t interface {
+	Helper()
+	Fatalf(string, ...interface{})
+}, m Model) Model {
 	t.Helper()
 	cmd := loadProjectsCmd(m.registry)
 	if cmd == nil {

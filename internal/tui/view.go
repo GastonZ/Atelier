@@ -45,6 +45,18 @@ func (m Model) View() string {
 		return m.viewLauncherForm()
 	case ScreenMemoryLink:
 		return m.viewMemoryLink()
+	case ScreenSetupPack:
+		return m.viewSetupPack()
+	case ScreenSetupPreflight:
+		return m.viewSetupPreflight()
+	case ScreenSetupProgress:
+		return m.viewSetupProgress()
+	case ScreenSetupDone:
+		return m.viewSetupDone()
+	case ScreenSetupWizard:
+		return m.viewSetupWizard()
+	case ScreenSetupAuth:
+		return m.viewSetupAuth()
 	}
 	return ""
 }
@@ -67,19 +79,17 @@ func (m Model) renderFullWelcome() string {
 	subtitle := SubtitleStyle.Render("Mission Control for AI Workflows")
 	hint := HintStyle.Render("press q to quit")
 	enterHint := HintStyle.Render("presioná Enter para abrir tus tomos")
-	keysHint := HintStyle.Render("a: monitor de agentes  ·  l: gestionar lanzadores")
+	keysHint := HintStyle.Render("a: monitor de agentes  ·  l: gestionar lanzadores  ·  s: setup")
 
-	block := lipgloss.JoinVertical(
-		lipgloss.Center,
-		art,
-		"",
-		tagline,
-		subtitle,
-		"",
-		enterHint,
-		keysHint,
-		hint,
-	)
+	// On a machine where setup has never run, the call to action outranks
+	// everything else: a new user should not have to find it among the hints.
+	lines := []string{art, "", tagline, subtitle, ""}
+	if m.setupConfigured() && m.firstRun() {
+		lines = append(lines, setupCallToAction(), "")
+	}
+	lines = append(lines, enterHint, keysHint, hint)
+
+	block := lipgloss.JoinVertical(lipgloss.Center, lines...)
 	canvas := lipgloss.Place(m.Width, m.Height, lipgloss.Center, lipgloss.Center, block)
 
 	// Float the now-playing card in the top-left corner, over the canvas.
@@ -96,14 +106,17 @@ func (m Model) renderSmallFallback() string {
 	hint := HintStyle.Render("press q to quit")
 	enterHint := HintStyle.Render("presioná Enter para abrir tus tomos")
 
-	block := lipgloss.JoinVertical(
-		lipgloss.Center,
-		tagline,
-		note,
-		"",
-		enterHint,
-		hint,
-	)
+	// The call to action belongs here too. A 120x40 terminal is not big enough
+	// for the dragon, and that is an extremely common window size — hiding the
+	// most important action behind a resize would lose exactly the people this
+	// screen exists for.
+	lines := []string{tagline, note, ""}
+	if m.setupConfigured() && m.firstRun() {
+		lines = append(lines, setupCallToAction(), "")
+	}
+	lines = append(lines, enterHint, hint)
+
+	block := lipgloss.JoinVertical(lipgloss.Center, lines...)
 	if m.Width > 0 && m.Height > 0 {
 		return lipgloss.Place(m.Width, m.Height, lipgloss.Center, lipgloss.Center, block)
 	}
