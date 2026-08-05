@@ -1,0 +1,100 @@
+---
+# Dragon Atelier — setup manifest.
+#
+# Single source of truth for guided setup, the extras catalog, updates, and the
+# generated bootstrap prompt.
+#
+# Install actions are TYPED (winget: / npm: / github_release:) and never
+# free-form commands, so a tampered manifest can at worst name a different
+# package — it can never execute arbitrary code. Release assets are additionally
+# verified against the release's own checksums file before anything is written.
+# See docs/specs/2026-08-05-guided-setup-design.md §5.1.
+#
+# Verified against the real tools:
+#   - winget ids via `winget search --id <id> --exact`
+#   - claude auth subcommands via `claude auth --help`
+#   - engram release assets via `gh release view --repo Gentleman-Programming/engram`
+#
+# NOT yet verified (do not guess — confirm before shipping): the MCP
+# registration command for Codex, and Codex's auth probes.
+
+schema_version: 1
+
+tools:
+  # ---------------------------------------------------------------- assistants
+  - id: claude-code
+    label: Claude Code
+    detect: { command: claude, args: ["--version"] }
+    install: { winget: Anthropic.ClaudeCode }
+    auth:
+      login: { command: claude, args: ["auth", "login"] }
+      verify: { command: claude, args: ["auth", "status"] }
+    launcher: { label: "Claude Code", command: claude }
+    instructions: ".claude/CLAUDE.md"
+    plugins:
+      - marketplace: Gentleman-Programming/engram
+        id: engram@engram
+
+  - id: codex
+    label: Codex (ChatGPT)
+    detect: { command: codex, args: ["--version"] }
+    install: { winget: OpenAI.Codex }
+    auth:
+      login: { command: codex, args: ["login"] }
+      verify: { command: codex, args: ["login", "status"] }
+    launcher: { label: "Codex", command: codex }
+    instructions: ".codex/AGENTS.md"
+
+  # -------------------------------------------------------------------- memory
+  # The reason any of this exists: without engram the assistant starts from
+  # nothing every morning.
+  - id: engram
+    label: Memoria (Engram)
+    detect: { command: engram, args: ["--version"] }
+    needs_path: true
+    install:
+      github_release:
+        repo: Gentleman-Programming/engram
+        asset: "engram_{version}_windows_amd64.zip"
+        checksums: checksums.txt
+        binary: engram.exe
+
+  # ------------------------------------------------------------ developer only
+  - id: git
+    label: Git
+    detect: { command: git, args: ["--version"] }
+    install: { winget: Git.Git }
+
+  - id: node
+    label: Node.js
+    detect: { command: node, args: ["--version"] }
+    install: { winget: OpenJS.NodeJS.LTS }
+
+  - id: go
+    label: Go
+    detect: { command: go, args: ["version"] }
+    install: { winget: GoLang.Go }
+
+configs:
+  - id: orquestador
+    label: Memoria y delegación
+    description: >-
+      Enseña al asistente cuándo guardar y recuperar contexto, y a delegar el
+      trabajo pesado para que una conversación larga no se compacte.
+    path: configs/orquestador.md
+    sha256: 3579564987978a6146dcdfd8cb5fa97896f8915ce1891ff71059a05610927d07
+
+skills: []
+
+packs:
+  # Everything a non-technical person needs and nothing that would confuse them:
+  # one assistant, memory, and the rules that keep a conversation alive.
+  - id: creator
+    label: Trabajo y organización personal
+    tools: [claude-code, engram]
+    configs: [orquestador]
+
+  - id: developer
+    label: Programar / desarrollo
+    tools: [claude-code, engram, git, node, go]
+    configs: [orquestador]
