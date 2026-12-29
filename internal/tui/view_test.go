@@ -151,7 +151,8 @@ func TestViewProjectActions_RendersActionLabels(t *testing.T) {
 	view := m.View()
 	// T33: verify all 8 action labels are rendered (new menu order per design §5 and R9.1).
 	for _, label := range []string{
-		"Abrir en Claude Code", // 0
+		"Abrir en Gentle Shell · Trabajo",  // 0
+		"Abrir en Gentle Shell · Personal", // 0b
 		"Abrir en VS Code",     // 1 (NEW)
 		"Invocar PowerShell",   // 2 (was 1)
 		"Copiar el sendero",    // 3 (was 2)

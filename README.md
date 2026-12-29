@@ -23,7 +23,7 @@ Everything below is built and working today — not a roadmap.
 Register every project once and launch it instantly. The list shows a live **git status indicator** per repo (clean / modified / untracked) and supports fuzzy `/` search.
 
 Per-project actions:
-- **Launch any AI coding agent** — Claude Code, Codex, Gemini and more, each in the project directory. The launcher list is **configurable** (see [Configuration](#configuration)); uninstalled CLIs are marked `(no instalado)`.
+- **Open in Gentle Shell** — two profiles out of the box, each launched in the project directory: **Trabajo** (`gentle-shell`, the default home and its login) and **Personal** (`gentle-shell --home ~/.gentle-shell/agent-personal`, a separate home with its own login, so personal projects never use the work subscription). The personal home is set up automatically on first launch; log in there once. Both share the same Engram memory. The launcher list is **configurable** (see [Configuration](#configuration)); uninstalled CLIs are marked `(no instalado)`.
 - **Open in VS Code**
 - **Open a PowerShell** rooted at the project
 - **Copy the path** to the clipboard
@@ -112,11 +112,12 @@ polling_interval_ms: 500
 
 # Agent launchers shown at the top of the per-project actions menu. Each entry is
 # spawned, detached, in the project directory. Omit this key to keep the defaults
-# (Claude Code, Codex, Gemini); set it to fully customise; set it to [] to clear.
+# (Gentle Shell · Trabajo, Gentle Shell · Personal); set it to fully customise;
+# set it to [] to clear. Use an absolute path for --home ("~" is not expanded).
 launchers:
+  - { label: "Gentle Shell · Trabajo",  command: "gentle-shell" }
+  - { label: "Gentle Shell · Personal", command: "gentle-shell", args: ["--home", "C:/Users/you/.gentle-shell/agent-personal"] }
   - { label: "Claude Code", command: "claude" }
-  - { label: "Codex",       command: "codex" }
-  - { label: "Gemini",      command: "gemini" }
   - { label: "Aider",       command: "aider", args: ["--no-auto-commits"] }
 ```
 

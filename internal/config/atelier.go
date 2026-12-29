@@ -41,14 +41,22 @@ type AtelierConfig struct {
 	Launchers []Launcher `yaml:"launchers"`
 }
 
-// DefaultLaunchers returns the agent launchers shipped out of the box: the
-// best-known AI coding CLIs. Users override the whole list via config.yaml.
+// DefaultLaunchers returns the agent launchers shipped out of the box: two
+// Gentle Shell profiles. "Trabajo" uses Gentle Shell's default home (and its
+// login); "Personal" passes --home <home>/.gentle-shell/agent-personal so it keeps
+// a separate login and never consumes the work subscription. gentle-shell ignores
+// PI_CODING_AGENT_DIR, so --home is the only reliable selector. The path is
+// absolute because Go does not expand "~". Users override the list via config.yaml.
 func DefaultLaunchers() []Launcher {
-	return []Launcher{
-		{Label: "Claude Code", Command: "claude"},
-		{Label: "Codex", Command: "codex"},
-		{Label: "Gemini", Command: "gemini"},
+	personal := []Launcher{}
+	if home, err := os.UserHomeDir(); err == nil {
+		personal = append(personal, Launcher{
+			Label:   "Gentle Shell · Personal",
+			Command: "gentle-shell",
+			Args:    []string{"--home", filepath.Join(home, ".gentle-shell", "agent-personal")},
+		})
 	}
+	return append([]Launcher{{Label: "Gentle Shell · Trabajo", Command: "gentle-shell"}}, personal...)
 }
 
 // DefaultAtelierConfig returns an AtelierConfig populated with the documented

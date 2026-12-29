@@ -40,8 +40,36 @@ func TestDefaultAtelierConfig_HasDefaultLaunchers(t *testing.T) {
 	if len(cfg.Launchers) == 0 {
 		t.Fatal("DefaultAtelierConfig().Launchers is empty, want default launchers")
 	}
-	if cfg.Launchers[0].Command != "claude" {
-		t.Errorf("first default launcher command = %q, want claude", cfg.Launchers[0].Command)
+	if cfg.Launchers[0].Command != "gentle-shell" {
+		t.Errorf("first default launcher command = %q, want gentle-shell", cfg.Launchers[0].Command)
+	}
+}
+
+// S1+S2: defaults are exactly the two Gentle Shell profiles; Claude Code is gone.
+// Work uses the default home (current login); personal uses its own --home so
+// its login never touches the work subscription.
+func TestDefaultLaunchers_GentleShellWorkAndPersonal(t *testing.T) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		t.Fatalf("UserHomeDir: %v", err)
+	}
+	got := config.DefaultLaunchers()
+	if len(got) != 2 {
+		t.Fatalf("DefaultLaunchers() = %+v, want 2 Gentle Shell profiles", got)
+	}
+	work, personal := got[0], got[1]
+	if work.Label != "Gentle Shell · Trabajo" || work.Command != "gentle-shell" || len(work.Args) != 0 {
+		t.Errorf("work launcher = %+v, want {Gentle Shell · Trabajo gentle-shell []}", work)
+	}
+	wantHome := filepath.Join(home, ".gentle-shell", "agent-personal")
+	if personal.Label != "Gentle Shell · Personal" || personal.Command != "gentle-shell" ||
+		len(personal.Args) != 2 || personal.Args[0] != "--home" || personal.Args[1] != wantHome {
+		t.Errorf("personal launcher = %+v, want {Gentle Shell · Personal gentle-shell [--home %s]}", personal, wantHome)
+	}
+	for _, l := range got {
+		if l.Command == "claude" {
+			t.Errorf("DefaultLaunchers() still contains Claude Code: %+v", l)
+		}
 	}
 }
 
