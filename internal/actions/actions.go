@@ -9,7 +9,7 @@ import "os/exec"
 type Opener interface {
 	// LaunchInDir spawns an arbitrary command (resolved on PATH), detached, with
 	// its working directory set to projectPath. This is the generic primitive
-	// behind the configurable agent launchers (Claude Code, Codex, Gemini, …).
+	// behind the configurable agent launchers (Gentle Shell profiles by default).
 	LaunchInDir(projectPath, command string, args ...string) error
 	OpenInClaudeCode(projectPath string) error
 	SpawnPowerShell(projectPath string) error

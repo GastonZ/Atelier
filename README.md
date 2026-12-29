@@ -82,7 +82,7 @@ cmd/atelier/         entry point + dependency wiring
 internal/
   tui/               Bubble Tea model, update, view, per-screen key handlers
   registry/          project store (the "Tomos")
-  actions/           launchers: Claude Code, VS Code, PowerShell, clipboard
+  actions/           launchers: Gentle Shell profiles, VS Code, PowerShell, clipboard
   transcripts/       Claude session parser, cost pricing, fs watcher, replay
   engram/            Engram SQLite client + observation types
   git/               status / log / show readers
@@ -172,7 +172,7 @@ Grab the latest prebuilt binary from the [**Releases**](https://github.com/Gasto
 
 That's it. On first launch the project registry is empty — press `n` to add your projects.
 
-> **Prerequisites for the full experience:** the launchers and agent monitor expect [Claude Code](https://claude.com/claude-code) installed and `~/.claude/projects` present. Without it the app still runs; those panels just show empty. The Engram memory browser is optional too (nil-safe when `~/.engram` is absent).
+> **Prerequisites for the full experience:** the launchers expect [Gentle Shell](https://www.npmjs.com/package/gentle-pi) (`gentle-shell` on PATH), and the agent monitor reads Claude Code transcripts from `~/.claude/projects`. Without it the app still runs; those panels just show empty. The Engram memory browser is optional too (nil-safe when `~/.engram` is absent).
 
 ### Build from source
 

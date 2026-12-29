@@ -327,3 +327,17 @@ func TestDefaultAtelierConfigPath_ContainsAtelier(t *testing.T) {
 		t.Errorf("filename = %q, want config.yaml", filepath.Base(path))
 	}
 }
+
+// S2: when the home dir cannot be resolved the work profile is omitted, never
+// degraded to a launcher without --home (which would open the personal login).
+func TestDefaultLaunchers_HomeUnresolvable_OmitsWork(t *testing.T) {
+	t.Setenv("USERPROFILE", "")
+	t.Setenv("HOME", "")
+	if _, err := os.UserHomeDir(); err == nil {
+		t.Skip("home dir still resolvable on this platform")
+	}
+	got := config.DefaultLaunchers()
+	if len(got) != 1 || got[0].Label != "Gentle Shell · Personal" || len(got[0].Args) != 0 {
+		t.Fatalf("DefaultLaunchers() = %+v, want only {Gentle Shell · Personal gentle-shell []}", got)
+	}
+}

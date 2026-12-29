@@ -108,7 +108,7 @@ type Model struct {
 	// --- selection (ScreenProjectActions, ScreenConfirmDelete) ---
 	SelectedID string // exported for tests — UUID of project the action/delete targets
 	// ActionCursor range: 0-7.
-	// 0=Claude Code, 1=VS Code, 2=PowerShell, 3=Copy Path, 4=Memory, 5=History, 6=Disk, 7=Borrar
+	// 0..n-1=configured launchers (Gentle Shell profiles by default), then 1=VS Code, 2=PowerShell, 3=Copy Path, 4=Memory, 5=History, 6=Disk, 7=Borrar
 	ActionCursor int
 
 	// --- add form (ScreenAddProject) ---
