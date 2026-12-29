@@ -6,7 +6,8 @@ import (
 	"github.com/gastonz/atelier/internal/registry"
 )
 
-// UnmatchedLabel is the locked Spanish copy (§10) used as the bucket label when
+// UnmatchedLabel is the Spanish copy from design/isekai-theme/copy-glossary.md
+// (supersedes the old §10 lock) used as the bucket label when
 // a session's cwd does not match any registered registry.Project.Path.
 const UnmatchedLabel = "Sin mundo registrado"
 

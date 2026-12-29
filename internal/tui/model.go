@@ -247,7 +247,7 @@ func New(reg registry.Registry, op actions.Opener, cb actions.Clipboard) Model {
 	path.CharLimit = 1024
 
 	lLabel := textinput.New()
-	lLabel.Placeholder = "Gentle Shell · Trabajo"
+	lLabel.Placeholder = "Cruzar el portal · Personal"
 	lLabel.Prompt = "> "
 	lLabel.CharLimit = 64
 
