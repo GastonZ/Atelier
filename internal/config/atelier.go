@@ -42,21 +42,23 @@ type AtelierConfig struct {
 }
 
 // DefaultLaunchers returns the agent launchers shipped out of the box: two
-// Gentle Shell profiles. "Trabajo" uses Gentle Shell's default home (and its
-// login); "Personal" passes --home <home>/.gentle-shell/agent-personal so it keeps
-// a separate login and never consumes the work subscription. gentle-shell ignores
-// PI_CODING_AGENT_DIR, so --home is the only reliable selector. The path is
-// absolute because Go does not expand "~". Users override the list via config.yaml.
+// Gentle Shell profiles. "Personal" uses Gentle Shell's default home (the
+// user's everyday, personal login); "Trabajo" passes
+// --home <home>/.gentle-shell/agent-work so the work subscription lives in its
+// own home and login. gentle-shell ignores PI_CODING_AGENT_DIR, so --home is the
+// only reliable selector. The path is absolute because Go does not expand "~".
+// If the home dir cannot be resolved the work entry is omitted rather than
+// falling back to the default (personal) home. Users override via config.yaml.
 func DefaultLaunchers() []Launcher {
-	personal := []Launcher{}
+	launchers := []Launcher{}
 	if home, err := os.UserHomeDir(); err == nil {
-		personal = append(personal, Launcher{
-			Label:   "Gentle Shell · Personal",
+		launchers = append(launchers, Launcher{
+			Label:   "Gentle Shell · Trabajo",
 			Command: "gentle-shell",
-			Args:    []string{"--home", filepath.Join(home, ".gentle-shell", "agent-personal")},
+			Args:    []string{"--home", filepath.Join(home, ".gentle-shell", "agent-work")},
 		})
 	}
-	return append([]Launcher{{Label: "Gentle Shell · Trabajo", Command: "gentle-shell"}}, personal...)
+	return append(launchers, Launcher{Label: "Gentle Shell · Personal", Command: "gentle-shell"})
 }
 
 // DefaultAtelierConfig returns an AtelierConfig populated with the documented
