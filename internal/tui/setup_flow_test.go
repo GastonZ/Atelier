@@ -250,7 +250,7 @@ func TestSetup_DoneLeadsToFirstProjectWizard(t *testing.T) {
 	if m.Screen != tui.ScreenSetupWizard {
 		t.Fatalf("Screen = %v, want ScreenSetupWizard", m.Screen)
 	}
-	if !strings.Contains(m.View(), "primer tomo") {
+	if !strings.Contains(m.View(), "primer mundo") {
 		t.Errorf("wizard does not ask for the first project:\n%s", m.View())
 	}
 }

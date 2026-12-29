@@ -13,7 +13,7 @@ import (
 	"github.com/gastonz/atelier/internal/tui"
 )
 
-// ---- R3.5 / S3.1: Empty state renders "El atelier duerme." -----------------
+// ---- R3.5 / S3.1: Empty state renders "El gremio descansa." -----------------
 
 // TestCritical_EmptyStateRendersElatelier is the mandatory regression guard for R3.5/S3.1.
 func TestCritical_EmptyStateRendersElatelier(t *testing.T) {
@@ -27,8 +27,8 @@ func TestCritical_EmptyStateRendersElatelier(t *testing.T) {
 	m = result.(tui.Model)
 
 	view := m.View()
-	if !contains(view, "El atelier duerme.") {
-		t.Errorf("CRITICAL: empty monitor must show 'El atelier duerme.' — got:\n%s", view)
+	if !contains(view, "El gremio descansa.") {
+		t.Errorf("CRITICAL: empty monitor must show 'El gremio descansa.' — got:\n%s", view)
 	}
 }
 
@@ -219,14 +219,14 @@ func (c *countingFakeWatcher) Watch(paths []string) (<-chan transcripts.Event, e
 }
 
 // TestRegression_AgentSessionsLoadedEnrichedWithProjectName guards the production bug
-// where ScreenAgentMonitor displayed every session as "Sin tomo registrado" because
+// where ScreenAgentMonitor displayed every session as "Sin mundo registrado" because
 // no caller in the TUI ever invoked transcripts.MatchProject() against the registered
 // projects. The Scanner returns Sessions with ProjectName="" by design (it only knows
 // files, not the registry). The handleAgentSessionsLoaded handler MUST enrich each
 // session's ProjectID/ProjectName by matching its Cwd against m.registry.List().
 //
 // Bug surfaced when user opened the monitor on the live atelier session — tile showed
-// "Sin tomo registrado" despite the cwd matching the registered Atelier project path.
+// "Sin mundo registrado" despite the cwd matching the registered Atelier project path.
 func TestRegression_AgentSessionsLoadedEnrichedWithProjectName(t *testing.T) {
 	reg := newTestRegistry(t)
 	projectPath := t.TempDir() // a real directory so registry.Add(...) doesn't reject it
@@ -385,7 +385,7 @@ func TestRegression_AgentNavigation_ReplayBacksToZoom(t *testing.T) {
 
 // TestRegression_AgentSessionsLoadedNoMatchKeepsEmpty verifies that sessions
 // whose cwd does NOT match any registered project keep ProjectName="" so the
-// view falls back to the locked "Sin tomo registrado" label (R6.2).
+// view falls back to the locked "Sin mundo registrado" label (R6.2).
 func TestRegression_AgentSessionsLoadedNoMatchKeepsEmpty(t *testing.T) {
 	reg := newTestRegistry(t)
 	if _, err := reg.Add("MiTomo", t.TempDir()); err != nil {

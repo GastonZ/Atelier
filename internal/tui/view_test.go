@@ -62,12 +62,23 @@ func TestView(t *testing.T) {
 				t.Error("View() contains dragon art in fallback branch (should not)")
 			}
 
-			if tt.wantResizeHint && !strings.Contains(view, "Resize terminal for full art") {
+			if tt.wantResizeHint && !strings.Contains(view, "Agrandá la ventana para ver el portal") {
 				t.Error("View() missing resize hint in fallback branch")
 			}
 
-			if tt.wantMissionCtrl && !strings.Contains(view, "Mission Control for AI Workflows") {
-				t.Error("View() missing 'Mission Control for AI Workflows' subtitle in full branch")
+			if tt.wantMissionCtrl && !strings.Contains(view, "Portal entre mundos para tus agentes") {
+				t.Error("View() missing 'Portal entre mundos para tus agentes' subtitle in full branch")
+			}
+			if tt.wantMissionCtrl {
+				for _, hint := range []string{
+					"q: volver a tu mundo",
+					"presioná Enter para cruzar a tus mundos",
+					"a: gremio de agentes  ·  l: portales  ·  s: setup",
+				} {
+					if !strings.Contains(view, hint) {
+						t.Errorf("View() missing welcome hint %q in full branch", hint)
+					}
+				}
 			}
 		})
 	}
@@ -151,19 +162,29 @@ func TestViewProjectActions_RendersActionLabels(t *testing.T) {
 	view := m.View()
 	// T33: verify all 8 action labels are rendered (new menu order per design §5 and R9.1).
 	for _, label := range []string{
-		"Abrir en Gentle Shell · Trabajo",  // 0
-		"Abrir en Gentle Shell · Personal", // 0b
-		"Abrir en VS Code",     // 1 (NEW)
-		"Invocar PowerShell",   // 2 (was 1)
-		"Copiar el sendero",    // 3 (was 2)
-		"Ver memoria",          // 4 (NEW)
-		"Ver historial",        // 5 (NEW)
-		"Ver disco",            // 6 (NEW)
-		"Borrar",               // 7 (destructive last)
+		"Cruzar el portal · Personal", // 0 (default label shown as-is)
+		"Cruzar el portal · Trabajo",  // 0b
+		"Forjar en VS Code",           // 1
+		"Invocar PowerShell",          // 2 (was 1)
+		"Copiar el sendero",           // 3 (was 2)
+		"Leer memorias",               // 4
+		"Ver crónica",                 // 5
+		"Ver tesoro",                  // 6
+		"Borrar",                      // 7 (destructive last)
 	} {
 		if !strings.Contains(view, label) {
 			t.Errorf("ScreenProjectActions view missing label %q", label)
 		}
+	}
+	// S3/D1: a default label that already names the portal is never re-prefixed.
+	for _, doubled := range []string{"Abrir en Cruzar", "Cruzar el portal: Cruzar", "Abrir en Gentle Shell"} {
+		if strings.Contains(view, doubled) {
+			t.Errorf("ScreenProjectActions view renders doubled/old prefix %q:\n%s", doubled, view)
+		}
+	}
+	// Personal portal is listed first.
+	if p, w := strings.Index(view, "Cruzar el portal · Personal"), strings.Index(view, "Cruzar el portal · Trabajo"); p < 0 || w < 0 || p > w {
+		t.Errorf("Personal portal must precede Trabajo: personal@%d trabajo@%d", p, w)
 	}
 }
 

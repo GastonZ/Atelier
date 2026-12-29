@@ -14,7 +14,7 @@ import (
 // Bubble Tea calls this after every model update to refresh the display.
 func (m Model) View() string {
 	if m.Quitting {
-		return "See you later.\n"
+		return "Hasta el próximo cruce.\n"
 	}
 	switch m.Screen {
 	case ScreenWelcome:
@@ -76,10 +76,10 @@ func (m Model) viewWelcome() string {
 func (m Model) renderFullWelcome() string {
 	art := RenderDragon(DragonRedStyle)
 	tagline := TaglineStyle.Render("Dragon Atelier")
-	subtitle := SubtitleStyle.Render("Mission Control for AI Workflows")
-	hint := HintStyle.Render("press q to quit")
-	enterHint := HintStyle.Render("presioná Enter para abrir tus tomos")
-	keysHint := HintStyle.Render("a: monitor de agentes  ·  l: gestionar lanzadores  ·  s: setup")
+	subtitle := SubtitleStyle.Render("Portal entre mundos para tus agentes")
+	hint := HintStyle.Render("q: volver a tu mundo")
+	enterHint := HintStyle.Render("presioná Enter para cruzar a tus mundos")
+	keysHint := HintStyle.Render("a: gremio de agentes  ·  l: portales  ·  s: setup")
 
 	// On a machine where setup has never run, the call to action outranks
 	// everything else: a new user should not have to find it among the hints.
@@ -102,9 +102,9 @@ func (m Model) renderFullWelcome() string {
 // renderSmallFallback renders a minimal text-only welcome for small terminals.
 func (m Model) renderSmallFallback() string {
 	tagline := TaglineStyle.Render("Dragon Atelier")
-	note := SubtitleStyle.Render("Resize terminal for full art")
-	hint := HintStyle.Render("press q to quit")
-	enterHint := HintStyle.Render("presioná Enter para abrir tus tomos")
+	note := SubtitleStyle.Render("Agrandá la ventana para ver el portal")
+	hint := HintStyle.Render("q: volver a tu mundo")
+	enterHint := HintStyle.Render("presioná Enter para cruzar a tus mundos")
 
 	// The call to action belongs here too. A 120x40 terminal is not big enough
 	// for the dragon, and that is an extremely common window size — hiding the
@@ -125,22 +125,22 @@ func (m Model) renderSmallFallback() string {
 
 // viewProjects renders the project list screen (ScreenProjects).
 func (m Model) viewProjects() string {
-	title := TitleBarStyle.Render("=== Tus Tomos ===")
+	title := TitleBarStyle.Render("=== Tus Mundos ===")
 
 	var body string
 	if len(m.projects) == 0 {
 		// Empty state — S2.7
 		empty := lipgloss.JoinVertical(lipgloss.Left,
 			"",
-			"  Las páginas están vacías.",
-			"  Presioná `n` para inscribir tu primer tomo.",
+			"  Todavía no descubriste ningún mundo.",
+			"  Presioná `n` para descubrir tu primer mundo.",
 			"",
 		)
 		body = empty
 	} else if m.ListInited {
 		body = m.list.View()
 	} else {
-		body = HintStyle.Render("  Invocando los tomos...")
+		body = HintStyle.Render("  Invocando los mundos...")
 	}
 
 	var flash string
@@ -150,7 +150,7 @@ func (m Model) viewProjects() string {
 
 	var footer string
 	if len(m.projects) == 0 {
-		footer = FooterHintStyle.Render("  n: inscribir  ·  esc: volver")
+		footer = FooterHintStyle.Render("  n: descubrir  ·  esc: volver")
 	} else {
 		footer = FooterHintStyle.Render(CopyFooterProjectsExt)
 	}
@@ -166,7 +166,7 @@ func (m Model) viewProjects() string {
 
 // viewAddProject renders the add project form (ScreenAddProject).
 func (m Model) viewAddProject() string {
-	title := TitleBarStyle.Render("=== Inscribir nuevo tomo ===")
+	title := TitleBarStyle.Render("=== Descubrir un nuevo mundo ===")
 
 	nameLbl := "  Nombre"
 	pathLbl := "  Sendero"
@@ -245,7 +245,7 @@ func (m Model) viewConfirmDelete() string {
 		projectPath = proj.Path
 	}
 
-	prompt := fmt.Sprintf("¿Borrar el tomo %q?", projectName)
+	prompt := fmt.Sprintf("¿Borrar el mundo %q?", projectName)
 	pathLine := SubtitleStyle.Render(projectPath)
 	instruction := "(y / n)"
 	footer := FooterHintStyle.Render("y: confirmar  ·  n / esc: cancelar")
@@ -272,7 +272,7 @@ func (m Model) viewConfirmDelete() string {
 
 // viewAgentMonitor renders ScreenAgentMonitor — live tile grid.
 func (m Model) viewAgentMonitor() string {
-	title := TitleBarStyle.Render("=== El Atelier ===")
+	title := TitleBarStyle.Render("=== El Gremio ===")
 
 	// Flash line (watcher errors, price warnings)
 	var flash string
@@ -338,9 +338,9 @@ func (m Model) renderTile(idx int, s transcripts.Session) string {
 	var subLine string
 	if len(s.SubSessions) > 0 {
 		if m.agentExpanded[s.ID] {
-			subLine = fmt.Sprintf("  %d sub-agentes (abiertos)", len(s.SubSessions))
+			subLine = fmt.Sprintf("  %d compañeros (abiertos)", len(s.SubSessions))
 		} else {
-			subLine = fmt.Sprintf("  %d sub-agentes", len(s.SubSessions))
+			subLine = fmt.Sprintf("  %d compañeros", len(s.SubSessions))
 		}
 	}
 
@@ -368,7 +368,7 @@ func (m Model) renderTile(idx int, s transcripts.Session) string {
 func (m Model) renderSubTile(s transcripts.Session) string {
 	name := s.ProjectName
 	if name == "" {
-		name = "sub-agente"
+		name = "compañero"
 	}
 	since := relativeTime(s.LastEventTime)
 	return fmt.Sprintf("  · %s  %s  %s", name, since, fmt.Sprintf(CopyCostLine, s.AccumulatedUSD))
@@ -376,7 +376,7 @@ func (m Model) renderSubTile(s transcripts.Session) string {
 
 // viewAgentZoom renders ScreenAgentZoom — detail view for a single session.
 func (m Model) viewAgentZoom() string {
-	title := TitleBarStyle.Render("=== El Atelier — Detalle ===")
+	title := TitleBarStyle.Render("=== El Gremio — Detalle ===")
 
 	// Find the zoomed session
 	var s *transcripts.Session
@@ -389,7 +389,7 @@ func (m Model) viewAgentZoom() string {
 
 	var body string
 	if s == nil {
-		body = SubtitleStyle.Render("  Sesión no encontrada.")
+		body = SubtitleStyle.Render("  Sesión perdida entre mundos.")
 	} else {
 		name := s.ProjectName
 		if name == "" {
@@ -463,7 +463,7 @@ func (m Model) viewAgentReplay() string {
 
 // viewMemoryBrowser renders ScreenMemoryBrowser.
 func (m Model) viewMemoryBrowser() string {
-	title := TitleBarStyle.Render("=== Memorias ===")
+	title := TitleBarStyle.Render("=== Memorias del mundo ===")
 
 	// Detail mode: show viewport.
 	if m.memoryViewing != nil {
@@ -503,7 +503,7 @@ func (m Model) viewMemoryBrowser() string {
 
 // viewProjectHistory renders ScreenProjectHistory.
 func (m Model) viewProjectHistory() string {
-	title := TitleBarStyle.Render("=== Historial ===")
+	title := TitleBarStyle.Render("=== Crónica ===")
 
 	// Detail mode: show viewport.
 	if m.historyViewingRef != "" {
@@ -539,7 +539,7 @@ func (m Model) viewProjectHistory() string {
 
 // viewDiskUsage renders ScreenDiskUsage.
 func (m Model) viewDiskUsage() string {
-	title := TitleBarStyle.Render("=== Uso de Disco ===")
+	title := TitleBarStyle.Render("=== Tesoro del Dragón ===")
 
 	if m.diskLoading {
 		footer := FooterHintStyle.Render(CopyFooterDiskUsage)

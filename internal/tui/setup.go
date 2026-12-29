@@ -13,7 +13,7 @@ import (
 )
 
 // errEmptyName is surfaced when the first-project wizard is submitted blank.
-var errEmptyName = errors.New("poné un nombre para tu primer tomo")
+var errEmptyName = errors.New("poné un nombre para tu primer mundo")
 
 // SetupDeps bundles everything the setup screens need. It is injected as a
 // unit so the model constructors do not grow another six parameters, and so

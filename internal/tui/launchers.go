@@ -117,7 +117,7 @@ func (m Model) handleLauncherKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if m.LauncherCursor >= len(m.atelierCfg.Launchers) && m.LauncherCursor > 0 {
 			m.LauncherCursor--
 		}
-		m.ActionFlash = "Lanzador eliminado"
+		m.ActionFlash = "Portal eliminado"
 		return m.persistLaunchers(), nil
 
 	case msg.Type == tea.KeyRunes && string(msg.Runes) == "J":
@@ -188,11 +188,11 @@ func (m Model) submitLauncherForm() (tea.Model, tea.Cmd) {
 	args := strings.Fields(m.launcherArgsInput.Value())
 
 	if label == "" {
-		m.launcherErr = "El lanzador necesita un nombre"
+		m.launcherErr = "El portal necesita un nombre"
 		return m.focusLauncherField(0), nil
 	}
 	if command == "" {
-		m.launcherErr = "El lanzador necesita un comando"
+		m.launcherErr = "El portal necesita un comando"
 		return m.focusLauncherField(1), nil
 	}
 
@@ -202,11 +202,11 @@ func (m Model) submitLauncherForm() (tea.Model, tea.Cmd) {
 		ls[m.launcherEditIndex] = l
 		m.atelierCfg.Launchers = ls
 		m.LauncherCursor = m.launcherEditIndex
-		m.ActionFlash = "Lanzador actualizado"
+		m.ActionFlash = "Portal actualizado"
 	} else {
 		m.atelierCfg.Launchers = append(append([]config.Launcher{}, m.atelierCfg.Launchers...), l)
 		m.LauncherCursor = len(m.atelierCfg.Launchers) - 1
-		m.ActionFlash = "Lanzador agregado"
+		m.ActionFlash = "Portal agregado"
 	}
 	m.launcherErr = ""
 	m = m.persistLaunchers()
@@ -218,12 +218,12 @@ func (m Model) submitLauncherForm() (tea.Model, tea.Cmd) {
 
 // viewLaunchers renders the launcher manager list (ScreenLaunchers).
 func (m Model) viewLaunchers() string {
-	title := TitleBarStyle.Render("=== Lanzadores de agentes ===")
-	sub := SubtitleStyle.Render("  Se abren en el directorio del proyecto · guardado en ~/.atelier/config.yaml")
+	title := TitleBarStyle.Render("=== Portales ===")
+	sub := SubtitleStyle.Render("  Cada portal se abre en la carpeta del mundo · guardado en ~/.atelier/config.yaml")
 
 	var rows []string
 	if len(m.atelierCfg.Launchers) == 0 {
-		rows = append(rows, "", "  No hay lanzadores. Presioná `a` para agregar uno.", "")
+		rows = append(rows, "", "  No hay portales. Presioná `a` para abrir uno.", "")
 	} else {
 		for i, l := range m.atelierCfg.Launchers {
 			desc := l.Command
@@ -256,9 +256,9 @@ func (m Model) viewLaunchers() string {
 
 // viewLauncherForm renders the add/edit launcher form (ScreenLauncherForm).
 func (m Model) viewLauncherForm() string {
-	heading := "Nuevo lanzador"
+	heading := "Nuevo portal"
 	if m.launcherEditIndex >= 0 {
-		heading = "Editar lanzador"
+		heading = "Editar portal"
 	}
 	title := TitleBarStyle.Render("=== " + heading + " ===")
 

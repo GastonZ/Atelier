@@ -6,6 +6,31 @@ package tui
 // dispatch indices can never drift apart. Configurable agent launchers come
 // first; the fixed actions follow, with the destructive "Borrar" last.
 
+import "strings"
+
+// portalPrefix is the isekai verb for opening a project through a launcher
+// (design/isekai-theme/copy-glossary.md A1, D1). Default launcher labels already
+// start with it ("Cruzar el portal · Personal"), so they are shown verbatim;
+// user-defined labels get "Cruzar el portal: <label>".
+const portalPrefix = "Cruzar el portal"
+
+// portalMenuLabel composes the menu row for a launcher without doubling the prefix.
+func portalMenuLabel(label string) string {
+	if strings.HasPrefix(label, portalPrefix) {
+		return label
+	}
+	return portalPrefix + ": " + label
+}
+
+// portalFlashName is the launcher name used in the "Portal abierto: <name>"
+// flash: "Cruzar el portal · Personal" becomes "Personal"; other labels are kept.
+func portalFlashName(label string) string {
+	if rest, ok := strings.CutPrefix(label, portalPrefix+" · "); ok && rest != "" {
+		return rest
+	}
+	return label
+}
+
 // actionKind tags how a menu item is dispatched on Enter.
 type actionKind int
 
@@ -27,14 +52,14 @@ type projectAction struct {
 	kind  actionKind
 
 	// launcher fields (only meaningful when kind == actionLauncher)
-	name      string // bare launcher label, e.g. "Claude Code" (for flash text)
+	name      string // bare launcher label, e.g. "Cruzar el portal · Personal" (for flash text)
 	command   string
 	args      []string
 	available bool // CLI resolves on PATH (display-only; dispatch still attempts)
 }
 
 // buildProjectActions returns the ordered actions menu for the current project:
-// the configured launchers (each "Abrir en <label>") followed by the fixed
+// the configured launchers (see portalMenuLabel) followed by the fixed
 // actions. It is pure over the model's config, so view and keys stay in sync.
 func (m Model) buildProjectActions() []projectAction {
 	items := make([]projectAction, 0, len(m.atelierCfg.Launchers)+7)
@@ -45,7 +70,7 @@ func (m Model) buildProjectActions() []projectAction {
 			available = m.launcherAvailable(l.Command)
 		}
 		items = append(items, projectAction{
-			label:     "Abrir en " + l.Label,
+			label:     portalMenuLabel(l.Label),
 			kind:      actionLauncher,
 			name:      l.Label,
 			command:   l.Command,
@@ -55,13 +80,13 @@ func (m Model) buildProjectActions() []projectAction {
 	}
 
 	items = append(items,
-		projectAction{label: "Abrir en VS Code", kind: actionVSCode},
+		projectAction{label: "Forjar en VS Code", kind: actionVSCode},
 		projectAction{label: "Invocar PowerShell", kind: actionPowerShell},
 		projectAction{label: "Copiar el sendero", kind: actionCopyPath},
-		projectAction{label: "Ver memoria", kind: actionMemory},
+		projectAction{label: "Leer memorias", kind: actionMemory},
 		projectAction{label: "Vincular memoria (Engram)", kind: actionMemoryLink},
-		projectAction{label: "Ver historial", kind: actionHistory},
-		projectAction{label: "Ver disco", kind: actionDisk},
+		projectAction{label: "Ver crónica", kind: actionHistory},
+		projectAction{label: "Ver tesoro", kind: actionDisk},
 		projectAction{label: "Borrar", kind: actionDelete},
 	)
 	return items

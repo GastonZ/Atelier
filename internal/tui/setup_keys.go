@@ -187,7 +187,7 @@ func (m Model) createFirstProject() (tea.Model, tea.Cmd) {
 func defaultProjectPath(name string) string {
 	clean := strings.TrimSpace(name)
 	if clean == "" {
-		clean = "Mi primer tomo"
+		clean = "Mi primer mundo"
 	}
 	clean = strings.Map(func(r rune) rune {
 		if strings.ContainsRune(`\/:*?"<>|`, r) {

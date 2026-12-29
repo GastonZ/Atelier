@@ -248,7 +248,7 @@ func (m Model) handleAddProjectKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		path := m.pathInput.Value()
 
 		if name == "" {
-			m.AddError = "El tomo necesita un nombre"
+			m.AddError = "El mundo necesita un nombre"
 			m.AddFocus = 0
 			m.nameInput.Focus()
 			m.pathInput.Blur()
@@ -265,7 +265,7 @@ func (m Model) handleAddProjectKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 
 		if _, err := m.registry.Add(name, path); err != nil {
-			m.AddError = "El pergamino no aceptó el tomo: " + err.Error()
+			m.AddError = "El pergamino no aceptó el mundo: " + err.Error()
 			return m, nil
 		}
 
@@ -323,7 +323,7 @@ func (m Model) handleProjectActionsKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		action := actions[m.ActionCursor]
 		switch action.kind {
-		case actionLauncher: // Abrir en <agente configurado>
+		case actionLauncher: // Cruzar el portal (agente configurado)
 			return m, runLaunchAgentCmd(m.opener, m.registry, proj.ID, proj.Path, action.name, action.command, action.args)
 		case actionVSCode:
 			return m, runOpenVSCodeCmd(m.opener, m.registry, proj.ID, proj.Path)

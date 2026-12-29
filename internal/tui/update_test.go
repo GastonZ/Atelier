@@ -243,7 +243,7 @@ func TestScreenProjects_WindowSizeMsgLazyInit(t *testing.T) {
 // then the user navigates into ScreenProjects and projectsLoadedMsg arrives — but
 // ListInited stayed false because the original WindowSizeMsg handler only
 // initialized the list while Screen == ScreenProjects. With multiple registered
-// projects this manifested as: view stuck on "Invocando los tomos...", Enter
+// projects this manifested as: view stuck on "Invocando los mundos...", Enter
 // silently picked projects[0] (an invisible item).
 //
 // The fix: initOrUpdateProjectList runs from BOTH WindowSizeMsg and
@@ -283,7 +283,7 @@ func TestRealFlow_WindowSizeOnWelcomeThenProjectsLoadedInitsList(t *testing.T) {
 
 	// View must NOT show the loading placeholder once the list is initialized.
 	view := m.View()
-	if strings.Contains(view, "Invocando los tomos") {
+	if strings.Contains(view, "Invocando los mundos") {
 		t.Errorf("view should not contain loading placeholder once list is built; got:\n%s", view)
 	}
 }
@@ -482,7 +482,8 @@ func TestScreenProjectActions_JKMovesActionCursor(t *testing.T) {
 }
 
 // TestScreenProjectActions_EnterExecutesLaunchAgent covers S4.5: the first menu
-// entry launches the first configured agent (default: Claude Code) via LaunchInDir.
+// entry launches the first configured portal (default: Cruzar el portal · Personal)
+// via LaunchInDir and flashes "Portal abierto: Personal".
 func TestScreenProjectActions_EnterExecutesLaunchAgent(t *testing.T) {
 	reg := newTestRegistry(t)
 	p, _ := reg.Add("TestProject", t.TempDir())
@@ -513,6 +514,9 @@ func TestScreenProjectActions_EnterExecutesLaunchAgent(t *testing.T) {
 	}
 	if got, want := mockOpener.LaunchInDirCalls[0].Command, config.DefaultLaunchers()[0].Command; got != want {
 		t.Errorf("LaunchInDir command = %q, want %q", got, want)
+	}
+	if got, want := m.ActionFlash, "Portal abierto: Personal"; got != want {
+		t.Errorf("ActionFlash = %q, want %q", got, want)
 	}
 	if m.Screen != tui.ScreenProjects {
 		t.Errorf("after launch: Screen = %v, want ScreenProjects", m.Screen)

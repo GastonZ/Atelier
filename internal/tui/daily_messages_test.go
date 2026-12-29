@@ -93,11 +93,11 @@ func TestCopyConstants_MemoryBrowserCopy(t *testing.T) {
 		got   string
 		want  string
 	}{
-		{"CopyMemoryEmpty", tui.CopyMemoryEmpty, "Este tomo aún no tiene memorias."},
+		{"CopyMemoryEmpty", tui.CopyMemoryEmpty, "Este mundo aún no tiene memorias."},
 		{"CopyMemoryLoading", tui.CopyMemoryLoading, "Consultando los pergaminos…"},
-		{"CopyHistoryEmpty", tui.CopyHistoryEmpty, "Este tomo no tiene crónicas registradas."},
+		{"CopyHistoryEmpty", tui.CopyHistoryEmpty, "Este mundo no tiene crónicas registradas."},
 		{"CopyHistoryLoading", tui.CopyHistoryLoading, "Reuniendo la crónica…"},
-		{"CopyDiskLoading", tui.CopyDiskLoading, "Pesando los pergaminos…"},
+		{"CopyDiskLoading", tui.CopyDiskLoading, "Contando el tesoro…"},
 		{"CopyDiskZeroPerTomo", tui.CopyDiskZeroPerTomo, "Sin crónica"},
 		{"CopyVSCodeMissing", tui.CopyVSCodeMissing, "VS Code no encontrado. Instalalo o agregálo al PATH."},
 		{"CopyGitMissing", tui.CopyGitMissing, "git no instalado."},

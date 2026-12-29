@@ -25,11 +25,13 @@ func main() {
 
 	switch cmd {
 	case "version", "--version", "-v":
+		// First line stays "dragon_atelier <version>" for anything that parses it.
 		fmt.Println("dragon_atelier", version.Version)
+		fmt.Println("Dragon Atelier — Portal entre mundos para tus agentes")
 		return
 
 	case "help", "--help", "-h":
-		fmt.Println("Dragon Atelier — Mission Control for AI Workflows")
+		fmt.Println("Dragon Atelier — Portal entre mundos para tus agentes")
 		fmt.Println()
 		fmt.Println("Usage:")
 		fmt.Println("  dragon_atelier            Launch the TUI")

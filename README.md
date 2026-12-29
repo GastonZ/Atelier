@@ -19,18 +19,18 @@ It's the cockpit I use every day to jump between repos, watch live agent session
 
 Everything below is built and working today — not a roadmap.
 
-### 📚 Project registry ("Tomos")
+### 📚 Project registry ("Mundos")
 Register every project once and launch it instantly. The list shows a live **git status indicator** per repo (clean / modified / untracked) and supports fuzzy `/` search.
 
 Per-project actions:
-- **Open in Gentle Shell** — two profiles out of the box, each launched in the project directory: **Personal** (`gentle-shell`, the default home and its login) and **Trabajo** (`gentle-shell --home ~/.gentle-shell/agent-work`, a separate home with its own login, so the work subscription is only used from work projects). The work home is set up automatically on first launch; log in there once with the work account. Never switch accounts inside a running profile: each home has a single shared login. Both share the same Engram memory. The launcher list is **configurable** (see [Configuration](#configuration)); uninstalled CLIs are marked `(no instalado)`.
-- **Open in VS Code**
+- **Open in Gentle Shell ("Cruzar el portal")** — two portals out of the box, Personal first, each launched in the project directory: **Cruzar el portal · Personal** (`gentle-shell`, the default home and its login) and **Cruzar el portal · Trabajo** (`gentle-shell --home ~/.gentle-shell/agent-work`, a separate home with its own login, so the work subscription is only used from work projects). Opening one flashes `Portal abierto: Personal` / `Portal abierto: Trabajo`; custom launchers appear as `Cruzar el portal: <label>`. The work home is set up automatically on first launch; log in there once with the work account. Never switch accounts inside a running profile: each home has a single shared login. Both share the same Engram memory. The launcher list is **configurable** (see [Configuration](#configuration)); uninstalled CLIs are marked `(no instalado)`.
+- **Open in VS Code** ("Forjar en VS Code")
 - **Open a PowerShell** rooted at the project
 - **Copy the path** to the clipboard
-- Jump straight into the project's **memory**, **history**, or **disk** views
-- **Link the project to its Engram memory** — pick the real Engram project key from a list (with observation counts) so "Ver memoria" shows the right data even when the folder name and the Engram key differ
+- Jump straight into the project's **memory** ("Leer memorias"), **history** ("Ver crónica"), or **disk** ("Ver tesoro") views
+- **Link the project to its Engram memory** — pick the real Engram project key from a list (with observation counts) so "Leer memorias" shows the right data even when the folder name and the Engram key differ
 
-### 🛰️ Agent Monitor — the war room
+### 🛰️ Agent Monitor — "El Gremio"
 A live tile grid of your active Claude Code sessions, refreshed by a filesystem watcher:
 - **Real-time USD cost telemetry** per session, computed from token usage
 - **Sub-agent grouping** — expand/collapse the agents a session spawned
@@ -55,8 +55,8 @@ Catppuccin Mocha palette with custom dragon-brand accents, and a graceful text-o
 
 | Screen | Keys |
 |--------|------|
-| **Welcome** | `Enter` projects · `a` agent monitor · `l` launcher manager · `q` quit |
-| **Launcher manager** | `j/k` navigate · `a` add · `e` edit · `d` delete · `J/K` reorder · `esc` back |
+| **Welcome** | `Enter` projects ("cruzar a tus mundos") · `a` agent monitor ("gremio") · `l` launcher manager ("portales") · `q` quit |
+| **Launcher manager ("Portales")** | `j/k` navigate · `a` add · `e` edit · `d` delete · `J/K` reorder · `esc` back |
 | **Projects** | `↑/↓` `j/k` navigate · `/` search · `Enter` actions · `n` new · `d` delete · `r` refresh git status · `m` monitor · `esc` back |
 | **Project actions** | `j/k` navigate · `Enter` run · `esc` back |
 | **Agent monitor** | `j/k` navigate · `1–9` jump · `o/c` expand/collapse sub-agents · `Enter` zoom · `esc` back |
@@ -81,7 +81,7 @@ A deliberately simple, testable design:
 cmd/atelier/         entry point + dependency wiring
 internal/
   tui/               Bubble Tea model, update, view, per-screen key handlers
-  registry/          project store (the "Tomos")
+  registry/          project store (the "Mundos")
   actions/           launchers: Gentle Shell profiles, VS Code, PowerShell, clipboard
   transcripts/       Claude session parser, cost pricing, fs watcher, replay
   engram/            Engram SQLite client + observation types
@@ -112,13 +112,14 @@ polling_interval_ms: 500
 
 # Agent launchers shown at the top of the per-project actions menu. Each entry is
 # spawned, detached, in the project directory. Omit this key to keep the defaults
-# (Gentle Shell · Trabajo with --home agent-work, Gentle Shell · Personal); set it to fully customise;
-# set it to [] to clear. Use an absolute path for --home ("~" is not expanded).
+# (Cruzar el portal · Personal, then Cruzar el portal · Trabajo with --home
+# agent-work); set it to fully customise; set it to [] to clear. Use an absolute
+# path for --home ("~" is not expanded). Labels starting with "Cruzar el portal"
+# are shown as-is; any other label is shown as "Cruzar el portal: <label>".
 launchers:
-  - { label: "Gentle Shell · Trabajo",  command: "gentle-shell", args: ["--home", "C:/Users/you/.gentle-shell/agent-work"] }
-  - { label: "Gentle Shell · Personal", command: "gentle-shell" }
-  - { label: "Claude Code", command: "claude" }
-  - { label: "Aider",       command: "aider", args: ["--no-auto-commits"] }
+  - { label: "Cruzar el portal · Personal", command: "gentle-shell" }
+  - { label: "Cruzar el portal · Trabajo",  command: "gentle-shell", args: ["--home", "C:/Users/you/.gentle-shell/agent-work"] }
+  - { label: "Aider", command: "aider", args: ["--no-auto-commits"] }
 ```
 
 `command` is resolved on your `PATH`; `args` (optional) are passed verbatim after

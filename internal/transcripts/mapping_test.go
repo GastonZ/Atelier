@@ -106,9 +106,9 @@ func TestMatchProject_EmptyCwd_ReturnsFalse(t *testing.T) {
 }
 
 func TestMatchProject_UnmatchedLabel_Constant(t *testing.T) {
-	// R6.2: UnmatchedLabel constant must be "Sin tomo registrado" (locked copy §10)
-	if transcripts.UnmatchedLabel != "Sin tomo registrado" {
+	// R6.2: UnmatchedLabel constant must be "Sin mundo registrado" (locked copy §10)
+	if transcripts.UnmatchedLabel != "Sin mundo registrado" {
 		t.Errorf("UnmatchedLabel must be %q, got %q",
-			"Sin tomo registrado", transcripts.UnmatchedLabel)
+			"Sin mundo registrado", transcripts.UnmatchedLabel)
 	}
 }

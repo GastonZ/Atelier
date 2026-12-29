@@ -116,7 +116,7 @@ func (m Model) handleMemoryLinkKeys(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		// Reflect the new mapping in the in-memory project list (immutable copy)
-		// so the next "Ver memoria" uses it without a disk reload.
+		// so the next "Leer memorias" uses it without a disk reload.
 		projs := append([]registry.Project{}, m.projects...)
 		for i := range projs {
 			if projs[i].ID == m.memoryLinkProjID {
@@ -141,7 +141,7 @@ func (m Model) viewMemoryLink() string {
 		projName = p.Name
 	}
 	title := TitleBarStyle.Render("=== Vincular memoria: " + projName + " ===")
-	sub := SubtitleStyle.Render(`  Elegí la clave de Engram que "Ver memoria" debe mostrar para este tomo`)
+	sub := SubtitleStyle.Render(`  Elegí la clave de Engram que "Leer memorias" debe mostrar para este mundo`)
 
 	var rows []string
 	switch {

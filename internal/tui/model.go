@@ -236,23 +236,23 @@ func New(reg registry.Registry, op actions.Opener, cb actions.Clipboard) Model {
 	wizPath.CharLimit = 1024
 
 	name := textinput.New()
-	name.Placeholder = "Nombre del tomo"
+	name.Placeholder = "Nombre del mundo"
 	name.Prompt = "> "
 	name.CharLimit = 64
 	name.Focus()
 
 	path := textinput.New()
-	path.Placeholder = `C:\Sendero\hacia\el\tomo`
+	path.Placeholder = `C:\Sendero\hacia\el\mundo`
 	path.Prompt = "> "
 	path.CharLimit = 1024
 
 	lLabel := textinput.New()
-	lLabel.Placeholder = "Claude Code"
+	lLabel.Placeholder = "Gentle Shell · Trabajo"
 	lLabel.Prompt = "> "
 	lLabel.CharLimit = 64
 
 	lCmd := textinput.New()
-	lCmd.Placeholder = "claude"
+	lCmd.Placeholder = "gentle-shell"
 	lCmd.Prompt = "> "
 	lCmd.CharLimit = 256
 

@@ -11,7 +11,7 @@ package tui_test
 //   - ScreenAgentMonitor / ScreenAgentZoom / ScreenAgentReplay iotas
 //   - ScreenWelcome `a` key → ScreenAgentMonitor
 //   - ScreenProjects `m` key → ScreenAgentMonitor
-//   - Agent monitor empty state ("El atelier duerme.")
+//   - Agent monitor empty state ("El gremio descansa.")
 //   - Sub-agent collapse default (S3.3)
 //   - Buffer cap 200 events (S9.2)
 //   - Replay snapshot semantics (S5.2)
@@ -148,17 +148,17 @@ func newMonitorModel(t *testing.T, scanner transcripts.Scanner, watcher transcri
 
 // ---- T29: Copy constants tests -----------------------------------------------
 
-// TestCopyConstants_EmptyState verifies the "El atelier duerme." constant exists.
+// TestCopyConstants_EmptyState verifies the "El gremio descansa." constant exists.
 func TestCopyConstants_EmptyState(t *testing.T) {
 	if tui.CopyMonitorEmpty == "" {
 		t.Fatal("CopyMonitorEmpty constant must not be empty")
 	}
-	if !strings.Contains(tui.CopyMonitorEmpty, "duerme") {
-		t.Errorf("CopyMonitorEmpty = %q, want it to contain 'duerme'", tui.CopyMonitorEmpty)
+	if !strings.Contains(tui.CopyMonitorEmpty, "descansa") {
+		t.Errorf("CopyMonitorEmpty = %q, want it to contain 'descansa'", tui.CopyMonitorEmpty)
 	}
 }
 
-// TestCopyConstants_ReplayHeader verifies the "Crónica del taller" constant.
+// TestCopyConstants_ReplayHeader verifies the "Crónica de la aventura" constant.
 func TestCopyConstants_ReplayHeader(t *testing.T) {
 	if tui.CopyReplayHeader == "" {
 		t.Fatal("CopyReplayHeader constant must not be empty")
@@ -191,8 +191,8 @@ func TestCopyConstants_FooterReplay(t *testing.T) {
 
 // TestCopyConstants_CostLine verifies cost line format string.
 func TestCopyConstants_CostLine(t *testing.T) {
-	if !strings.Contains(tui.CopyCostLine, "Pergaminos") {
-		t.Errorf("CopyCostLine = %q, want it to contain 'Pergaminos'", tui.CopyCostLine)
+	if !strings.Contains(tui.CopyCostLine, "Maná") {
+		t.Errorf("CopyCostLine = %q, want it to contain 'Maná'", tui.CopyCostLine)
 	}
 	if !strings.Contains(tui.CopyCostLine, "USD") {
 		t.Errorf("CopyCostLine = %q, want it to contain 'USD'", tui.CopyCostLine)

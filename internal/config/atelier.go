@@ -15,9 +15,9 @@ import (
 // need a subcommand or flag). Example YAML:
 //
 //	launchers:
-//	  - { label: "Claude Code", command: "claude" }
-//	  - { label: "Codex",       command: "codex" }
-//	  - { label: "Aider",       command: "aider", args: ["--no-auto-commits"] }
+//	  - { label: "Cruzar el portal · Personal", command: "gentle-shell" }
+//	  - { label: "Codex", command: "codex" }
+//	  - { label: "Aider", command: "aider", args: ["--no-auto-commits"] }
 type Launcher struct {
 	Label   string   `yaml:"label"`
 	Command string   `yaml:"command"`
@@ -42,23 +42,23 @@ type AtelierConfig struct {
 }
 
 // DefaultLaunchers returns the agent launchers shipped out of the box: two
-// Gentle Shell profiles. "Personal" uses Gentle Shell's default home (the
-// user's everyday, personal login); "Trabajo" passes
-// --home <home>/.gentle-shell/agent-work so the work subscription lives in its
-// own home and login. gentle-shell ignores PI_CODING_AGENT_DIR, so --home is the
+// Gentle Shell portals, Personal first. "Cruzar el portal · Personal" uses
+// Gentle Shell's default home (the user's everyday, personal login);
+// "Cruzar el portal · Trabajo" passes --home <home>/.gentle-shell/agent-work so
+// the work subscription lives in its own home and login. gentle-shell ignores PI_CODING_AGENT_DIR, so --home is the
 // only reliable selector. The path is absolute because Go does not expand "~".
 // If the home dir cannot be resolved the work entry is omitted rather than
 // falling back to the default (personal) home. Users override via config.yaml.
 func DefaultLaunchers() []Launcher {
-	launchers := []Launcher{}
+	launchers := []Launcher{{Label: "Cruzar el portal · Personal", Command: "gentle-shell"}}
 	if home, err := os.UserHomeDir(); err == nil {
 		launchers = append(launchers, Launcher{
-			Label:   "Gentle Shell · Trabajo",
+			Label:   "Cruzar el portal · Trabajo",
 			Command: "gentle-shell",
 			Args:    []string{"--home", filepath.Join(home, ".gentle-shell", "agent-work")},
 		})
 	}
-	return append(launchers, Launcher{Label: "Gentle Shell · Personal", Command: "gentle-shell"})
+	return launchers
 }
 
 // DefaultAtelierConfig returns an AtelierConfig populated with the documented

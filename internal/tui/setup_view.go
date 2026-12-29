@@ -11,7 +11,7 @@ import (
 // viewSetupPack renders the one question that decides the whole install.
 func (m Model) viewSetupPack() string {
 	var b strings.Builder
-	b.WriteString(TitleBarStyle.Render("=== Primera vez ==="))
+	b.WriteString(TitleBarStyle.Render("=== Tu llegada a este mundo ==="))
 	b.WriteString("\n\n")
 
 	if m.setup.err != nil {
@@ -138,7 +138,7 @@ func (m Model) viewSetupDone() string {
 		}
 		b.WriteString("\n" + HintStyle.Render("r: reintentar lo que falló  ·  enter: seguir igual"))
 	} else {
-		b.WriteString("\n" + HintStyle.Render("enter: crear tu primer tomo"))
+		b.WriteString("\n" + HintStyle.Render("enter: fundar tu primer mundo"))
 	}
 	return b.String()
 }
@@ -159,7 +159,7 @@ func realFailures(report setup.Report) []setup.FailedStep {
 // viewSetupWizard collects the first project.
 func (m Model) viewSetupWizard() string {
 	var b strings.Builder
-	b.WriteString(TitleBarStyle.Render("=== Tu primer tomo ==="))
+	b.WriteString(TitleBarStyle.Render("=== Tu primer mundo ==="))
 	b.WriteString("\n\n")
 
 	b.WriteString("¿En qué andás trabajando?\n")
@@ -200,7 +200,7 @@ func stepLine(s setup.Step) string {
 	case setup.StepInstallTool:
 		return "Instalar " + s.Label
 	case setup.StepRegisterLauncher:
-		return "Poder abrir " + s.Label + " desde tus tomos"
+		return "Poder abrir " + s.Label + " desde tus mundos"
 	case setup.StepInstallPlugin:
 		return "Conectar la memoria"
 	case setup.StepInstallConfig:

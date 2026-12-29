@@ -35,16 +35,17 @@ type actionDoneMsg struct {
 
 // runLaunchAgentCmd launches a configured agent CLI in the project dir via
 // LaunchInDir and Touch(id), asynchronously. name is the launcher's display
-// label (e.g. "Claude Code") used in the success flash.
+// label (e.g. "Cruzar el portal · Personal"); the success flash shows it via
+// portalFlashName ("Portal abierto: Personal").
 func runLaunchAgentCmd(op Openers, reg registry.Registry, id, path, name, command string, args []string) tea.Cmd {
 	return func() tea.Msg {
 		if err := op.LaunchInDir(path, command, args...); err != nil {
 			return actionDoneMsg{flash: "Un dragón rugió: " + err.Error(), err: err}
 		}
 		if err := reg.Touch(id); err != nil {
-			return actionDoneMsg{flash: "Tomo abierto en " + name + " (no se pudo registrar la lectura)", err: nil}
+			return actionDoneMsg{flash: "Portal abierto: " + portalFlashName(name) + " (no se pudo registrar el cruce)", err: nil}
 		}
-		return actionDoneMsg{flash: "Tomo abierto en " + name}
+		return actionDoneMsg{flash: "Portal abierto: " + portalFlashName(name)}
 	}
 }
 
@@ -55,7 +56,7 @@ func runPowerShellCmd(op Openers, path string) tea.Cmd {
 		if err != nil {
 			return actionDoneMsg{flash: "Un dragón rugió: " + err.Error(), err: err}
 		}
-		return actionDoneMsg{flash: "PowerShell invocado en el tomo"}
+		return actionDoneMsg{flash: "PowerShell invocado en el mundo"}
 	}
 }
 
@@ -355,9 +356,9 @@ func runOpenVSCodeCmd(op Openers, reg registry.Registry, id, path string) tea.Cm
 		}
 		touchErr := reg.Touch(id)
 		if touchErr != nil {
-			return actionDoneMsg{flash: "Tomo abierto en VS Code (no se pudo registrar la lectura)", err: nil}
+			return actionDoneMsg{flash: "Mundo abierto en VS Code (no se pudo registrar el cruce)", err: nil}
 		}
-		return actionDoneMsg{flash: "Tomo abierto en VS Code"}
+		return actionDoneMsg{flash: "Mundo abierto en VS Code"}
 	}
 }
 

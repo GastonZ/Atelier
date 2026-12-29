@@ -65,7 +65,7 @@ func TestRenderNowPlaying(t *testing.T) {
 			Playing: true,
 			Present: true,
 		}, nil)
-		for _, want := range []string{"Strobe", "deadmau5", "via Spotify", "▶ playing"} {
+		for _, want := range []string{"Strobe", "deadmau5", "via Spotify", "▶ sonando"} {
 			if !strings.Contains(got, want) {
 				t.Errorf("renderNowPlaying() missing %q in:\n%s", want, got)
 			}
@@ -79,7 +79,7 @@ func TestRenderNowPlaying(t *testing.T) {
 			Playing: false,
 			Present: true,
 		}, nil)
-		if !strings.Contains(got, "⏸ paused") {
+		if !strings.Contains(got, "⏸ en pausa") {
 			t.Errorf("renderNowPlaying(paused) missing paused marker in:\n%s", got)
 		}
 	})

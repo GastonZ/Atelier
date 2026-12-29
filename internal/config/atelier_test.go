@@ -40,14 +40,16 @@ func TestDefaultAtelierConfig_HasDefaultLaunchers(t *testing.T) {
 	if len(cfg.Launchers) == 0 {
 		t.Fatal("DefaultAtelierConfig().Launchers is empty, want default launchers")
 	}
-	if cfg.Launchers[0].Command != "gentle-shell" {
-		t.Errorf("first default launcher command = %q, want gentle-shell", cfg.Launchers[0].Command)
+	first := cfg.Launchers[0]
+	if first.Command != "gentle-shell" || first.Label != "Cruzar el portal · Personal" || len(first.Args) != 0 {
+		t.Errorf("first default launcher = %+v, want {Cruzar el portal · Personal gentle-shell []}", first)
 	}
 }
 
-// S1+S2: defaults are exactly the two Gentle Shell profiles; Claude Code is gone.
-// Personal uses the default home (the user's current, personal login); work uses
-// its own --home so the work subscription is only used from that profile.
+// S1+S2+S3: defaults are exactly the two Gentle Shell portals, Personal first;
+// Claude Code is gone. Personal uses the default home (the user's current,
+// personal login); work uses its own --home so the work subscription is only
+// used from that profile.
 func TestDefaultLaunchers_GentleShellWorkAndPersonal(t *testing.T) {
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -57,14 +59,14 @@ func TestDefaultLaunchers_GentleShellWorkAndPersonal(t *testing.T) {
 	if len(got) != 2 {
 		t.Fatalf("DefaultLaunchers() = %+v, want 2 Gentle Shell profiles", got)
 	}
-	work, personal := got[0], got[1]
+	personal, work := got[0], got[1]
 	wantHome := filepath.Join(home, ".gentle-shell", "agent-work")
-	if work.Label != "Gentle Shell · Trabajo" || work.Command != "gentle-shell" ||
-		len(work.Args) != 2 || work.Args[0] != "--home" || work.Args[1] != wantHome {
-		t.Errorf("work launcher = %+v, want {Gentle Shell · Trabajo gentle-shell [--home %s]}", work, wantHome)
+	if personal.Label != "Cruzar el portal · Personal" || personal.Command != "gentle-shell" || len(personal.Args) != 0 {
+		t.Errorf("launcher[0] = %+v, want {Cruzar el portal · Personal gentle-shell []}", personal)
 	}
-	if personal.Label != "Gentle Shell · Personal" || personal.Command != "gentle-shell" || len(personal.Args) != 0 {
-		t.Errorf("personal launcher = %+v, want {Gentle Shell · Personal gentle-shell []}", personal)
+	if work.Label != "Cruzar el portal · Trabajo" || work.Command != "gentle-shell" ||
+		len(work.Args) != 2 || work.Args[0] != "--home" || work.Args[1] != wantHome {
+		t.Errorf("launcher[1] = %+v, want {Cruzar el portal · Trabajo gentle-shell [--home %s]}", work, wantHome)
 	}
 	for _, l := range got {
 		if l.Command == "claude" {
@@ -337,7 +339,7 @@ func TestDefaultLaunchers_HomeUnresolvable_OmitsWork(t *testing.T) {
 		t.Skip("home dir still resolvable on this platform")
 	}
 	got := config.DefaultLaunchers()
-	if len(got) != 1 || got[0].Label != "Gentle Shell · Personal" || len(got[0].Args) != 0 {
-		t.Fatalf("DefaultLaunchers() = %+v, want only {Gentle Shell · Personal gentle-shell []}", got)
+	if len(got) != 1 || got[0].Label != "Cruzar el portal · Personal" || len(got[0].Args) != 0 {
+		t.Fatalf("DefaultLaunchers() = %+v, want only {Cruzar el portal · Personal gentle-shell []}", got)
 	}
 }

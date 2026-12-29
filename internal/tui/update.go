@@ -72,7 +72,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case projectsLoadedMsg:
 		if msg.err != nil {
-			m.ActionFlash = "Los tomos están sellados: " + msg.err.Error()
+			m.ActionFlash = "Los mundos están sellados: " + msg.err.Error()
 			return m, nil
 		}
 		m.projects = msg.projects
@@ -257,11 +257,11 @@ func (m Model) handleDiskUsageLoaded(msg diskUsageLoadedMsg) (tea.Model, tea.Cmd
 // handleAgentSessionsLoaded processes the result of Scanner.ListActive().
 // It enriches each session with ProjectID/ProjectName by matching its cwd
 // against the registered projects (R6.1). Without this step, every session
-// renders as "Sin tomo registrado" because the Scanner does not know about
+// renders as "Sin mundo registrado" because the Scanner does not know about
 // the registry — it only discovers files.
 func (m Model) handleAgentSessionsLoaded(msg agentSessionsLoadedMsg) (tea.Model, tea.Cmd) {
 	if msg.err != nil {
-		m.AgentFlash = "Los tomos están sellados: " + msg.err.Error()
+		m.AgentFlash = "Los mundos están sellados: " + msg.err.Error()
 		return m, nil
 	}
 

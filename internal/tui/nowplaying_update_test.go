@@ -76,7 +76,7 @@ func TestWelcomeShowsCardWhenPlaying(t *testing.T) {
 	})
 
 	view := m.View()
-	for _, want := range []string{"Lo-fi beats", "via Spotify", "▶ playing"} {
+	for _, want := range []string{"Lo-fi beats", "via Spotify", "▶ sonando"} {
 		if !strings.Contains(view, want) {
 			t.Errorf("welcome view missing %q", want)
 		}

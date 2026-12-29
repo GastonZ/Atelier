@@ -285,7 +285,7 @@ func TestRelativeTime_Days(t *testing.T) {
 
 // ---- zoom view unmatched session coverage -----------------------------------
 
-// TestViewZoom_UnmatchedSession shows "Sin tomo registrado" when no project matched.
+// TestViewZoom_UnmatchedSession shows "Sin mundo registrado" when no project matched.
 func TestViewZoom_UnmatchedSession(t *testing.T) {
 	now := time.Now()
 	// Session with empty ProjectName → unmatched

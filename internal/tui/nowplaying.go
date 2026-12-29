@@ -106,13 +106,13 @@ func renderNowPlaying(t nowplaying.Track, live []float64) string {
 	var levels []float64
 	switch {
 	case t.Playing && hasSignal(live):
-		status = NowPlayingStatusStyle.Render("▶ playing")
+		status = NowPlayingStatusStyle.Render("▶ sonando")
 		levels = live
 	case t.Playing:
-		status = NowPlayingStatusStyle.Render("▶ playing")
+		status = NowPlayingStatusStyle.Render("▶ sonando")
 		levels = staticPlayingLevels
 	default:
-		status = NowPlayingMetaStyle.Render("⏸ paused")
+		status = NowPlayingMetaStyle.Render("⏸ en pausa")
 		levels = flatLevels(numBars)
 	}
 	bars := NowPlayingBarsStyle.Render(renderBars(levels))

@@ -47,9 +47,9 @@ var (
 var (
 	// TaglineStyle renders the "Dragon Atelier" tagline in Catppuccin Lavender, bold.
 	TaglineStyle = lipgloss.NewStyle().Foreground(lipgloss.Color(cLavender)).Bold(true)
-	// SubtitleStyle renders the "Mission Control for AI Workflows" line in Catppuccin Subtext0.
+	// SubtitleStyle renders the "Portal entre mundos para tus agentes" line in Catppuccin Subtext0.
 	SubtitleStyle = lipgloss.NewStyle().Foreground(lipgloss.Color(cSubtext0))
-	// HintStyle renders "press q to quit" and similar hints in Catppuccin Surface2, italic.
+	// HintStyle renders "q: volver a tu mundo" and similar hints in Catppuccin Surface2, italic.
 	HintStyle = lipgloss.NewStyle().Foreground(lipgloss.Color(cSurface2)).Italic(true)
 )
 
@@ -110,7 +110,7 @@ var (
 				Foreground(lipgloss.Color(cSurface2)).
 				PaddingLeft(2)
 
-	// ReplayHeaderStyle renders the "Crónica del taller" header.
+	// ReplayHeaderStyle renders the "Crónica de la aventura" header.
 	ReplayHeaderStyle = lipgloss.NewStyle().
 				Foreground(lipgloss.Color(cMauve)).
 				Bold(true)
@@ -141,7 +141,7 @@ var (
 	NowPlayingMetaStyle = lipgloss.NewStyle().
 				Foreground(lipgloss.Color(cSubtext0))
 
-	// NowPlayingStatusStyle renders the "▶ playing" indicator in dragon ember.
+	// NowPlayingStatusStyle renders the "▶ sonando" indicator in dragon ember.
 	NowPlayingStatusStyle = lipgloss.NewStyle().
 				Foreground(lipgloss.Color(dragonEmber))
 

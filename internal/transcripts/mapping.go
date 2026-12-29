@@ -8,7 +8,7 @@ import (
 
 // UnmatchedLabel is the locked Spanish copy (§10) used as the bucket label when
 // a session's cwd does not match any registered registry.Project.Path.
-const UnmatchedLabel = "Sin tomo registrado"
+const UnmatchedLabel = "Sin mundo registrado"
 
 // MatchProject performs a case-insensitive equality comparison between cwd
 // and each registry.Project.Path to determine which project owns the session.

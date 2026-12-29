@@ -25,8 +25,8 @@ func TestViewMonitor_EmptyStateShowsElatelier(t *testing.T) {
 	m = result.(tui.Model)
 
 	view := m.View()
-	if !strings.Contains(view, "El atelier duerme.") {
-		t.Errorf("Monitor empty: view missing 'El atelier duerme.'; got:\n%s", view)
+	if !strings.Contains(view, "El gremio descansa.") {
+		t.Errorf("Monitor empty: view missing 'El gremio descansa.'; got:\n%s", view)
 	}
 }
 
@@ -41,8 +41,8 @@ func TestViewMonitor_EmptyStateNoTileFrame(t *testing.T) {
 	m = result.(tui.Model)
 
 	view := m.View()
-	if !strings.Contains(view, "El atelier duerme.") {
-		t.Errorf("Monitor empty loaded: view missing 'El atelier duerme.'; got:\n%s", view)
+	if !strings.Contains(view, "El gremio descansa.") {
+		t.Errorf("Monitor empty loaded: view missing 'El gremio descansa.'; got:\n%s", view)
 	}
 }
 
@@ -64,8 +64,8 @@ func TestViewMonitor_OneTileNoSubAgents(t *testing.T) {
 		t.Errorf("Monitor 1 tile: view missing project name 'TestProject'; got:\n%s", view)
 	}
 	// Cost line should be present
-	if !strings.Contains(view, "Pergaminos") {
-		t.Errorf("Monitor 1 tile: view missing cost line 'Pergaminos'; got:\n%s", view)
+	if !strings.Contains(view, "Maná") {
+		t.Errorf("Monitor 1 tile: view missing cost line 'Maná'; got:\n%s", view)
 	}
 }
 
@@ -192,7 +192,7 @@ func TestViewZoom_FooterHints(t *testing.T) {
 
 // ---- Replay view ------------------------------------------------------------
 
-// TestViewReplay_ShowsReplayHeader covers locked "Crónica del taller" header.
+// TestViewReplay_ShowsReplayHeader covers locked "Crónica de la aventura" header.
 func TestViewReplay_ShowsReplayHeader(t *testing.T) {
 	m := buildModelOnReplayScreen(t)
 	result, _ := m.Update(tea.WindowSizeMsg{Width: 100, Height: 40})
@@ -200,7 +200,7 @@ func TestViewReplay_ShowsReplayHeader(t *testing.T) {
 
 	view := m.View()
 	if !strings.Contains(view, "Crónica") {
-		t.Errorf("Replay: view missing 'Crónica del taller' header; got:\n%s", view)
+		t.Errorf("Replay: view missing 'Crónica de la aventura' header; got:\n%s", view)
 	}
 }
 
