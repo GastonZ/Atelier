@@ -1,0 +1,50 @@
+# Direccion A - "El Portal del Dragon": vista frontal, simetrica, heroica.
+# Un portal circular doble (anillo exterior + banda de runas + anillo interior) y el dragon
+# cruzandolo hacia el espectador: alas por delante del marco, cabeza y garras saliendo del vortice.
+#
+# --- ART BEGIN (29 rows x 92 cols) ---
+          .              .                    *                   .             .           
+  *            __                                                         __            *   
+               \ '-._                                                 _.-' /                
+                \    '-._                                         _.-'    /                 
+                 \  \    '-._                                 _.-'    /  /                  
+                __\  \  \    '-._       /\       /\       _.-'    /  /  /__                 
+             __/   \  \  \  \    '-._  /  \     /  \  _.-'    /  /  /  /   \__              
+           _/       \  \  \  \  \   '-|   |_ _ _|   |-'   /  /  /  /  /       \_            
+         _/    * __/ \/\ /\ /\ /\  \   |   \   /   |   /  /\ /\ /\ /\/ \__ +    \_          
+       _/  x   _/       \/  \/  \/  \  \_ (@)_(@) _/  /  \/  \/  \/       \_   x  \_        
+      /      _/                      \   \       /   /                      \_      \       
+     /  +   /                         \   \ o o /   /                         \   *  \      
+    /      /                           \   \___/   /                           \      \     
+    /  o  /                             \  v V v  /                             \  o  \     
+   |     |                               \ ^ ^ ^ /                               |     |    
+.  |  *  |                               /\_ _ _/\                               |  +  |   .
+   |     |                              /         \                              |     |    
+    \  x  \                        _   /           \   _                        /  x  /     
+    \      \                      / \_/             \_/ \                      /      /     
+     \  +   \_                   /vVv                 vVv\                   _/   *  /      
+      \_      \_                                                           _/      _/       
+        \_ o    \__                   ~  ~~~  ~                         __/    o _/         
+          \_   *   \___                 ~~ ~~                       ___/   +   _/           
+            \__        \_____              ~                  _____/        __/             
+               \__  x        \_______________________________/        x  __/                
+                  \____   +                                     *   ____/                   
+                       \_____   o     *      x      +     o   _____/                        
+                             \_______________________________/                              
+   .                                                                                     +  
+# --- ART END ---
+
+STORYBOARD - animacion de entrada (~1.4 s, tick 80-120 ms, 6 cuadros; cualquier tecla la saltea)
+  F1  Vacio + estrellas: solo los puntos/asteriscos del fondo, en Lavender tenue (Faint).
+  F2  El portal se traza: los dos anillos aparecen por arcos, de arriba en sentido horario
+      (mascara angular sobre los caracteres del anillo), en Lavender.
+  F3  Las runas se encienden: la banda + x * o aparece salteada y el remolino ~ del fondo
+      del portal titila en dragonEmber.
+  F4  Emergen los ojos: solo (@) (@) en dragonEmber dentro del portal oscuro.
+  F5  El dragon cruza: la silueta se revela del centro hacia afuera (mascara radial creciente):
+      cabeza y cuello, luego garras vVv, por ultimo las alas que tapan el marco superior.
+  F6  Estado final (= este arte estatico) + tagline "Dragon Atelier" y hints debajo.
+COLOR MAP
+  dragonRed   #8B0000 : silueta del dragon (alas, costillas, cabeza, cuello, garras).
+  dragonEmber #a83232 : ojos (@), colmillos v V v / ^ ^ ^, fosas o o, remolino ~ (F3-F5).
+  Lavender    #b4befe : anillos del portal, banda de runas + x * o, estrellas (Faint).

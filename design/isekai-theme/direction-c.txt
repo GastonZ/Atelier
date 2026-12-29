@@ -1,0 +1,48 @@
+# Direccion C - "El Cruce entre Mundos": horizontal, narrativa isekai literal.
+# Izquierda: este mundo (una terminal > _ y pasos . . .). Centro-izquierda: una grieta/portal vertical.
+# El cuerpo de un dragon serpentino (oriental) sale de la grieta y cruza hacia el otro mundo (luna, montanas).
+#
+# --- ART BEGIN (26 rows x 98 cols) ---
+              .                              .                              +                     
+   *                  _____                            *                                _..._     
+                     /     \        +                                                 .'     '.   
+                    /       \                                     .                   |       |   
+                   /         \                                                        '._   _.'   
+                   /     )   \                                                           '''      
+                  /           \                                       /\    /\                    
+                  /    (      \                                ^   __/  \__/  \___             .  
+                 /             \                         ^ _^_____/      (@)      \_______        
+                 /       )     \                      ^ __/   /=                * _______>   ~~   
+                 /             \                   ^ __/ = _=_\__    \/\/\/\/\/\/\/       ~~      
+                 |             |                ^ __/ = __/      \___vVvVvVvVvV/    ~~            
+                 |          __ |             ^___/ = __/                                          
+                 |            \__^__^__^__^__/  = __//|                                           
+  .--------.     \     (    __ /             =___/   vv                     /\                    
+  | > _    |     \            \__=__=__=__=__/                             /  \                   
+  |        |     \       )     /                                          /    \                  
+  '--------'      \           /      /|                                  /      \       /\        
+    _|__|_  . . . \    (      /      vv                                 /        \    _/  \       
+   /______\        \         /                                 /\_     /          \  /     \      
+                   \         /                                /   \_  /            \/       \     
+          .         \       /                                /      \/                       \    
+                     \_____/                               _/                                 \   
+                                        +                 /                                    \  
+                                                  .      /                                      \ 
+                                                        /                                         
+# --- ART END ---
+
+STORYBOARD - animacion de entrada (~1.6 s, tick 100 ms, 6 cuadros; cualquier tecla la saltea)
+  F1  Este mundo: solo la terminal con el cursor > _ parpadeando, y las estrellas.
+  F2  Los pasos . . . avanzan hacia la derecha; la grieta se abre como una linea vertical | que se
+      ensancha hasta el ovalo completo (mascara horizontal desde el centro de la grieta), en Lavender.
+  F3  Del otro lado aparecen la luna y las montanas (Lavender tenue), revelado de derecha a izquierda.
+  F4  El dragon sale: el cuerpo se revela columna por columna desde la grieta hacia la derecha
+      (espinas ^ y escamas = incluidas), en dragonRed.
+  F5  La cabeza llega: aparece la cabeza con el ojo (@) y los colmillos en dragonEmber; los bigotes ~~
+      titilan un cuadro.
+  F6  Estado final (= este arte estatico) + tagline y hints debajo.
+COLOR MAP
+  dragonRed   #8B0000 : cuerpo serpentino, espinas ^, patas, contorno de la cabeza.
+  dragonEmber #a83232 : ojo (@), colmillos vVvV, escamas =, bigotes ~~.
+  Lavender    #b4befe : grieta/portal y su remolino ( ), luna, montanas, estrellas; la terminal
+                        queda en Subtext0 (este mundo, sin magia).

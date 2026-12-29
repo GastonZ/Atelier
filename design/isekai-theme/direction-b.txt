@@ -1,0 +1,52 @@
+# Direccion B - "Circulo de Invocacion": perfil, ritual, mas narrativa.
+# Un circulo magico en perspectiva (tres anillos + banda de runas) en el suelo, con columnas de luz
+# a los costados; el dragon aparece sentado en el centro, de perfil mirando a la izquierda, ala alzada.
+#
+# --- ART BEGIN (30 rows x 90 cols) ---
+        .                     .             *                                     .       
+  *     :                                                   +                     :       
+        :                                                                         :    *  
+        :                                                                         :       
+        .                                                                         .       
+        :                                                                         :       
+        :       .                                                         .       :       
+        :                                           __                            :       
+        .                         /\               /  \__                         .       
+        :       .                /  \__           /  /\  \__              .       :       
+     .  :                 ______/  o   \         /  /  \    \__                   :       
+        :                <______    ___/        /  /    \      \__                :       
+        .       .         \/\/\/   /           /  /      \        \_      .       . .     
+        :                  vVvV   /           /  /   /\   \         \             :       
+        :                        /    __     /  /   /  \   \         |            :       
+        :       .               |    /  \_  /  /   /    \   \        |    .       :       
+        .                       |   |     \/  /___/      \___\_______/            .       
+        :                        \   \        |                                   :       
+        +       .       __________\   \___    |____________________       .       :       
+        :       _______/          x\      \    \___     +          \_______       *       
+        .  ____/     o   __________/  /\   \       \______________   *     \____  .       
+        :_/     . ______/         /  /  \   \___       \___      ________ .     \_:       
+       /:   x  __/           ____/__/   /\      \___       \____/    \__ \__  +   :\      
+      / : +   /           . /          /__\         \___                \_  \   x : \     
+     |   o   |         . |                              \_______________/    |   +   |    
+      \   *   \__         . \_________________________________/ .         __/   x   /     
+       \__  x    \______          .                     .          ______/    *  __/      
+          \____ +       \_________________________________________/       o ____/         
+               \_______    *                                   x    _______/              
+                       \___________________________________________/                      
+# --- ART END ---
+
+STORYBOARD - animacion de entrada (~1.5 s, tick 100 ms, 6 cuadros; cualquier tecla la saltea)
+  F1  Suelo vacio: solo el anillo exterior del circulo, en Lavender tenue.
+  F2  El ritual se dibuja: anillo medio e interior + puntos cardinales . aparecen; la banda de
+      runas + x * o se enciende de izquierda a derecha.
+  F3  Columnas de luz: las columnas : y . suben desde el suelo hasta arriba (revelado por filas,
+      de abajo hacia arriba), en Lavender.
+  F4  Materializacion: la silueta del dragon aparece de abajo hacia arriba (patas, cuerpo, cuello)
+      solo en dragonEmber, como brasa.
+  F5  El dragon se asienta: la silueta pasa a dragonRed; queda en dragonEmber solo el ojo o y los
+      colmillos vVvV.
+  F6  Estado final (= este arte estatico) + tagline y hints debajo.
+COLOR MAP
+  dragonRed   #8B0000 : silueta del dragon (cabeza, cuello, cuerpo, ala, patas, cola).
+  dragonEmber #a83232 : ojo o, colmillos vVvV y hocico; toda la silueta durante F4.
+  Lavender    #b4befe : anillos del circulo, runas + x * o, columnas de luz : . y estrellas.
