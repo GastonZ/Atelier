@@ -65,16 +65,18 @@ func (m Model) View() string {
 // Forks on terminal size: full welcome with dragon art when the terminal is large enough,
 // or a minimal text-only fallback when the terminal is too small.
 func (m Model) viewWelcome() string {
-	if m.Width >= DragonCols && m.Height >= DragonRows+6 {
+	if m.welcomeFits() {
 		return m.renderFullWelcome()
 	}
 	return m.renderSmallFallback()
 }
 
 // renderFullWelcome composes the complete welcome screen:
-// dragon art (in dragonRed) + tagline + subtitle + hints.
+// portal + dragon art (per-region palette) + tagline + subtitle + hints.
+// While the entrance animation runs, the art shows the current frame and the
+// text rows stay blank (same height, so nothing jumps when they appear).
 func (m Model) renderFullWelcome() string {
-	art := RenderDragon(DragonRedStyle)
+	art := RenderDragonFrame(m.introStep)
 	tagline := TaglineStyle.Render("Dragon Atelier")
 	subtitle := SubtitleStyle.Render("Portal entre mundos para tus agentes")
 	hint := HintStyle.Render("q: volver a tu mundo")
@@ -88,6 +90,11 @@ func (m Model) renderFullWelcome() string {
 		lines = append(lines, setupCallToAction(), "")
 	}
 	lines = append(lines, enterHint, keysHint, hint)
+	if m.introAnimating() {
+		for i := 1; i < len(lines); i++ {
+			lines[i] = ""
+		}
+	}
 
 	block := lipgloss.JoinVertical(lipgloss.Center, lines...)
 	canvas := lipgloss.Place(m.Width, m.Height, lipgloss.Center, lipgloss.Center, block)
@@ -106,9 +113,9 @@ func (m Model) renderSmallFallback() string {
 	hint := HintStyle.Render("q: volver a tu mundo")
 	enterHint := HintStyle.Render("presioná Enter para cruzar a tus mundos")
 
-	// The call to action belongs here too. A 120x40 terminal is not big enough
-	// for the dragon, and that is an extremely common window size — hiding the
-	// most important action behind a resize would lose exactly the people this
+	// The call to action belongs here too. Small windows are common (a 120x40
+	// terminal fits the portal, but split panes often do not) — hiding the most
+	// important action behind a resize would lose exactly the people this
 	// screen exists for.
 	lines := []string{tagline, note, ""}
 	if m.setupConfigured() && m.firstRun() {

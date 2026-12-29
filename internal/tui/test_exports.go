@@ -55,6 +55,12 @@ func SetAgentZoomedID(m Model, id string) Model {
 	return m
 }
 
+// IntroStepForTest exposes the welcome entrance animation frame on screen.
+func IntroStepForTest(m Model) int { return m.introStep }
+
+// IntroAnimatingForTest reports whether the entrance animation is running.
+func IntroAnimatingForTest(m Model) bool { return m.introAnimating() }
+
 // SetScreen returns a new Model with Screen set to the given value.
 func SetScreen(m Model, s Screen) Model {
 	m.Screen = s

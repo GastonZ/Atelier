@@ -1,6 +1,6 @@
 # Dragon Atelier
 
-![Dragon Atelier welcome screen — the ASCII dragon with the ambient now-playing card and live audio waveform](docs/dragon_atelier_main.png)
+![Dragon Atelier welcome screen with the ambient now-playing card and live audio waveform (screenshot taken before the portal art; the current welcome shows "El Portal del Dragón")](docs/dragon_atelier_main.png)
 
 > **Mission Control for AI-assisted development.** A keyboard-driven terminal cockpit for everyone juggling multiple projects across Claude Code — written in Go with [Bubble Tea](https://github.com/charmbracelet/bubbletea).
 
@@ -49,13 +49,13 @@ A breakdown of what your AI tooling is costing you on disk: the Engram database,
 An ambient card on the welcome screen showing the track currently playing on your system — title, artist and source — read from the Windows **System Media Transport Controls** (the same source that powers the OS media flyout), so Spotify and browser audio are reported uniformly. Beside it, a **real-time waveform** driven by **WASAPI loopback capture + FFT**: the bars react to the actual sound coming out of your speakers, in dragon colours. Pure Go, no CGO.
 
 ### 🐉 Crafted, degradation-aware UI
-Catppuccin Mocha palette with custom dragon-brand accents, and a graceful text-only fallback when the terminal is too small for the full art.
+The welcome screen is **"El Portal del Dragón"**: a double portal ring with a rune band (Catppuccin Lavender, faint stars around it) and the dragon crossing it towards you, in dragon red with ember eyes, fangs and vortex. On start it plays a short entrance (~1.1 s): the stars appear, the portal traces itself, the runes light up, the eyes open and the dragon is revealed from the centre outward, then the tagline and hints. Any key skips straight to the final frame (and still does what it normally does). Set `ATELIER_NO_ANIMATION=1` to always start on the final frame. Catppuccin Mocha palette with custom dragon-brand accents, and a graceful text-only fallback (never animated) when the terminal is too small for the full art.
 
 ## Keybindings
 
 | Screen | Keys |
 |--------|------|
-| **Welcome** | `Enter` projects ("cruzar a tus mundos") · `a` agent monitor ("gremio") · `l` launcher manager ("portales") · `q` quit |
+| **Welcome** | `Enter` projects ("cruzar a tus mundos") · `a` agent monitor ("gremio") · `l` launcher manager ("portales") · `q` quit · any key skips the entrance animation |
 | **Launcher manager ("Portales")** | `j/k` navigate · `a` add · `e` edit · `d` delete · `J/K` reorder · `esc` back |
 | **Projects** | `↑/↓` `j/k` navigate · `/` search · `Enter` actions · `n` new · `d` delete · `r` refresh git status · `m` monitor · `esc` back |
 | **Project actions** | `j/k` navigate · `Enter` run · `esc` back |
@@ -195,7 +195,9 @@ dragon_atelier version     # print version and exit
 dragon_atelier help        # usage
 ```
 
-> Terminals smaller than ~100×48 show a text-only fallback. Resize for the full dragon.
+> Terminals smaller than 92×36 (92×38 while the first-run setup call to action is shown) get a text-only fallback. Resize for the full portal.
+>
+> The welcome entrance animation can be turned off with the `ATELIER_NO_ANIMATION=1` environment variable (for example `$env:ATELIER_NO_ANIMATION = "1"` in PowerShell, or `ATELIER_NO_ANIMATION=1 ./dragon_atelier`).
 
 ## Status
 

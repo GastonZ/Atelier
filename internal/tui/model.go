@@ -100,6 +100,10 @@ type Model struct {
 	audio     audio.Analyzer // injected; nil = static bars only
 	barLevels []float64      // latest live spectrum, refreshed by the anim ticker
 
+	// --- welcome entrance animation (intro.go) ---
+	introStep int  // frame on screen; DragonIntroSteps-1 = final art
+	introDone bool // true once finished, skipped or cancelled; never restarts
+
 	// --- list section (ScreenProjects) ---
 	projects   []registry.Project // cached snapshot, refreshed on screen entry
 	list       list.Model         // bubbles/list, lazy-init on first WindowSizeMsg
@@ -263,6 +267,7 @@ func New(reg registry.Registry, op actions.Opener, cb actions.Clipboard) Model {
 
 	return Model{
 		Screen:             ScreenWelcome,
+		introStep:          DragonIntroSteps - 1,
 		registry:           reg,
 		opener:             op,
 		clipboard:          cb,
@@ -303,10 +308,15 @@ func NewWithMonitor(
 }
 
 // Init is called by Bubble Tea on program start.
-// When a now-playing provider is wired, it kicks off the ambient polling loop:
-// an immediate fetch plus a recurring tick. With no provider it returns nil.
+// It starts the welcome entrance animation unless ATELIER_NO_ANIMATION opts
+// out (the animation itself skips small terminals). When a now-playing
+// provider is wired, it kicks off the ambient polling loop: an immediate fetch
+// plus a recurring tick. With nothing to start it returns nil.
 func (m Model) Init() tea.Cmd {
 	var cmds []tea.Cmd
+	if !m.introDone && !introDisabledByEnv() {
+		cmds = append(cmds, introStartCmd())
+	}
 	if m.nowPlaying != nil {
 		cmds = append(cmds, loadNowPlayingCmd(m.nowPlaying), nowPlayingTickCmd())
 	}

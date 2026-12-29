@@ -43,6 +43,13 @@ var (
 	DragonEmberStyle = lipgloss.NewStyle().Foreground(lipgloss.Color(dragonEmber))
 )
 
+// Portal styles for the welcome art (direction A): rings and runes in
+// Catppuccin Lavender, background stars in faint Lavender.
+var (
+	PortalStyle     = lipgloss.NewStyle().Foreground(lipgloss.Color(cLavender))
+	PortalStarStyle = lipgloss.NewStyle().Foreground(lipgloss.Color(cLavender)).Faint(true)
+)
+
 // Brand text styles — use canonical Catppuccin Mocha colors.
 var (
 	// TaglineStyle renders the "Dragon Atelier" tagline in Catppuccin Lavender, bold.

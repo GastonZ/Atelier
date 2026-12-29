@@ -25,6 +25,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.Width = msg.Width
 		m.Height = msg.Height
 		m = m.initOrUpdateProjectList()
+		// The entrance animation never runs on a terminal too small for the art.
+		if m.introAnimating() && !m.welcomeFits() {
+			m = m.settleIntro()
+		}
 		return m, nil
 
 	case setupManifestMsg:
@@ -119,6 +123,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case animTickMsg:
 		return m.handleAnimTick()
+
+	case introFrameMsg:
+		return m.handleIntroFrame(msg)
 
 	case nowPlayingLoadedMsg:
 		// Ambient widget: keep the last good snapshot on error rather than

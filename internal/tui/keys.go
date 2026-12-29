@@ -26,6 +26,10 @@ var keys = keyMap{
 
 // handleKey dispatches key messages to the appropriate per-screen handler.
 func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	// Any key skips the welcome entrance animation to its final frame; the key
+	// is then handled as usual.
+	m = m.settleIntro()
+
 	// ctrl+c always quits from any screen (S6.7)
 	if msg.Type == tea.KeyCtrlC {
 		m.Quitting = true
