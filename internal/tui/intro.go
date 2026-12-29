@@ -1,20 +1,23 @@
-// intro.go — direction A ("El Portal del Dragon", S3/T5) color mask and the
-// welcome-screen entrance animation.
+// intro.go — color mask and entrance animation of the welcome art (S3/T5):
+// the user's original dragon emerging from an elliptical rune portal (L16, L17).
 //
-// Everything about the art is a pure function of DragonArt:
-//   - dragonRegion classifies each cell (star, portal ring, rune, swirl, eye,
-//     ember accent, dragon silhouette) — the color mask.
+// Everything about the art is a pure function of DragonArt and
+// originalDragonArt:
+//   - dragonRegion classifies each cell — the color mask: a cell is dragon iff
+//     the original dragon has a glyph there (row offset dragonRowOffset), so
+//     the dragon keeps its exact shape and its single dragonRed color; every
+//     other '.' is a portal sparkle and every other glyph is the portal ring.
 //   - dragonCellVisible decides whether a cell is shown at a given animation
 //     step; reveals only ever grow, and the last step shows the whole art.
 //
-// The storyboard (design/isekai-theme/direction-a.txt) maps onto the steps:
+// Storyboard (one step every DragonIntroInterval, ~1.3 s in total):
 //
-//	step 0      F1 starfield only (Lavender, faint)
-//	steps 1-4   F2 the two portal rings trace themselves clockwise from the top
-//	steps 5-6   F3 runes light up (half, then all) and the floor swirl appears (Ember)
-//	step 7      F4 the eyes (@) (@) open inside the portal (Ember)
-//	steps 8-12  F5 the dragon is revealed from the centre outward (head, claws, wings)
-//	step 13     F6 final art + tagline, subtitle and hints
+//	step 0       blank (also shown while the first frame is pending)
+//	steps 1-6    the portal ring traces itself clockwise from the top around
+//	             the ellipse centre
+//	steps 7-8    the sparkles appear (half, then all) — faint Lavender
+//	steps 9-15   the dragon is revealed from the portal centre outward
+//	step 15      final art + tagline, subtitle and hints
 package tui
 
 import (
@@ -29,10 +32,10 @@ import (
 
 // DragonIntroSteps is the number of animation frames; frame DragonIntroSteps-1
 // is the final, static welcome.
-const DragonIntroSteps = 14
+const DragonIntroSteps = 16
 
 // DragonIntroInterval is the delay between animation frames
-// ((DragonIntroSteps-1) x 85 ms ~= 1.1 s in total).
+// ((DragonIntroSteps-1) x 85 ms ~= 1.3 s in total).
 const DragonIntroInterval = 85 * time.Millisecond
 
 // introNoAnimationEnv disables the entrance animation when set to anything
@@ -42,76 +45,38 @@ const introNoAnimationEnv = "ATELIER_NO_ANIMATION"
 // Storyboard step boundaries (see the file header).
 const (
 	introStepRingFrom   = 1
-	introRingSteps      = 4
-	introStepRunes      = 5
-	introStepEyes       = 7
-	introStepDragonFrom = 8
-	introDragonSteps    = 5
+	introRingSteps      = 6
+	introStepSparkles   = 7
+	introStepDragonFrom = 9
+	introDragonSteps    = DragonIntroSteps - introStepDragonFrom
 )
 
 // Region letters used by the color mask (DragonMask).
 const (
-	regionNone   byte = ' '
-	regionStar   byte = 's' // background stars — Lavender, faint
-	regionRing   byte = 'r' // portal rings — Lavender
-	regionRune   byte = 'u' // rune band + x * o — Lavender
-	regionSwirl  byte = 'w' // vortex floor ~ — dragonEmber
-	regionEye    byte = 'e' // (@) (@) — dragonEmber
-	regionAccent byte = 'a' // fangs v V v / ^ ^ ^, nostrils o o — dragonEmber
-	regionDragon byte = 'd' // silhouette: wings, head, neck, claws — dragonRed
+	regionNone    byte = ' '
+	regionDragon  byte = 'd' // the original dragon — dragonRed
+	regionRing    byte = 'r' // portal ring and its runes — Lavender
+	regionSparkle byte = 's' // '.' sparkles around the dragon — faint Lavender
 )
 
-var dragonLines = strings.Split(DragonArt, "\n")
+var (
+	dragonLines   = strings.Split(DragonArt, "\n")
+	originalLines = strings.Split(originalDragonArt, "\n")
+)
 
-// portalRingLeft lists, per art row, the column spans (inclusive) of the outer
-// and inner portal rings on the left half. The right half mirrors it. From
-// portalFloorRow down, every glyph that is not a rune or swirl is ring.
-var portalRingLeft = map[int][][2]int{
-	5:  {{16, 17}},
-	6:  {{13, 15}},
-	7:  {{11, 12}},
-	8:  {{9, 10}, {17, 19}},
-	9:  {{7, 8}, {15, 16}},
-	10: {{6, 6}, {13, 14}},
-	11: {{5, 5}, {12, 12}},
-	12: {{4, 4}, {11, 11}},
-	13: {{4, 4}, {10, 10}},
-	14: {{3, 3}, {9, 9}},
-	15: {{3, 3}, {9, 9}},
-	16: {{3, 3}, {9, 9}},
-	17: {{4, 4}, {10, 10}},
-	18: {{4, 4}, {11, 11}},
-	19: {{5, 5}, {12, 13}},
-}
-
-const portalFloorRow = 20
-
-// portalAxisCol is the art's vertical symmetry axis: the drawing spans cols
-// 0-90 plus one padding column, so col c mirrors to 2*portalAxisCol-c.
-const portalAxisCol = 45
-
-// Geometric centres (row, col) used by the angular and radial reveal masks.
-// Columns are halved when measuring distance because terminal cells are
-// roughly twice as tall as they are wide.
+// Portal ellipse centre (row, col) on the 46x100 canvas. Angles and distances
+// are measured with each axis normalised by its half-size, so the ring trace
+// and the radial reveal follow the ellipse.
 const (
-	portalCentreRow = 16.0
-	dragonCentreRow = 11.0
+	portalCentreRow = 22.5
+	portalCentreCol = 49.5
 )
 
-func artCentreCol() float64 { return portalAxisCol }
-
-func inPortalRing(row, col int) bool {
-	spans, ok := portalRingLeft[row]
-	if !ok {
-		return false
-	}
-	mirror := 2*portalAxisCol - col
-	for _, s := range spans {
-		if (col >= s[0] && col <= s[1]) || (mirror >= s[0] && mirror <= s[1]) {
-			return true
-		}
-	}
-	return false
+// isOriginalDragonCell reports whether the original dragon has a glyph at
+// this DragonArt cell.
+func isOriginalDragonCell(row, col int) bool {
+	r := row - dragonRowOffset
+	return r >= 0 && r < len(originalLines) && col >= 0 && col < len(originalLines[r]) && originalLines[r][col] != ' '
 }
 
 // dragonRegion classifies one cell of DragonArt. Pure and deterministic.
@@ -119,25 +84,15 @@ func dragonRegion(row, col int) byte {
 	if row < 0 || row >= len(dragonLines) || col < 0 || col >= len(dragonLines[row]) {
 		return regionNone
 	}
-	ch := dragonLines[row][col]
-	last := len(dragonLines) - 1
-	switch {
+	switch ch := dragonLines[row][col]; {
 	case ch == ' ':
 		return regionNone
-	case row == 0 || row == last || col == 0 || col == DragonCols-1 || (row == 1 && ch == '*'):
-		return regionStar
-	case ch == '~':
-		return regionSwirl
-	case ch == '(' || ch == '@' || ch == ')':
-		return regionEye
-	case row >= 11 && row <= 14 && col >= 40 && col <= 51 && strings.IndexByte("ovV^", ch) >= 0:
-		return regionAccent
-	case row >= 8 && strings.IndexByte("+xo*", ch) >= 0:
-		return regionRune
-	case row >= portalFloorRow || inPortalRing(row, col):
-		return regionRing
-	default:
+	case isOriginalDragonCell(row, col):
 		return regionDragon
+	case ch == '.':
+		return regionSparkle
+	default:
+		return regionRing
 	}
 }
 
@@ -156,14 +111,12 @@ func DragonMask() string {
 	return b.String()
 }
 
-// DragonCellColor returns the hex color of a cell per the direction A color
-// map, or "" for blank / out-of-range cells.
+// DragonCellColor returns the hex color of a cell, or "" for blank /
+// out-of-range cells.
 func DragonCellColor(row, col int) string {
 	switch dragonRegion(row, col) {
-	case regionStar, regionRing, regionRune:
+	case regionRing, regionSparkle:
 		return cLavender
-	case regionSwirl, regionEye, regionAccent:
-		return dragonEmber
 	case regionDragon:
 		return dragonRed
 	}
@@ -173,8 +126,8 @@ func DragonCellColor(row, col int) string {
 // portalAngle is the clockwise angle of a cell around the portal centre, 0 at
 // the top, in [0, 2*pi).
 func portalAngle(row, col int) float64 {
-	dx := (float64(col) - artCentreCol()) / 2
-	dy := float64(row) - portalCentreRow
+	dx := (float64(col) - portalCentreCol) / portalCentreCol
+	dy := (float64(row) - portalCentreRow) / portalCentreRow
 	a := math.Atan2(dx, -dy)
 	if a < 0 {
 		a += 2 * math.Pi
@@ -182,23 +135,22 @@ func portalAngle(row, col int) float64 {
 	return a
 }
 
-func dragonRadius(row, col int) float64 {
-	dx := (float64(col) - artCentreCol()) / 2
-	dy := float64(row) - dragonCentreRow
-	return math.Hypot(dx, dy)
+// portalDistance is the ellipse-normalised distance from the portal centre.
+func portalDistance(row, col int) float64 {
+	return math.Hypot((float64(col)-portalCentreCol)/portalCentreCol, (float64(row)-portalCentreRow)/portalCentreRow)
 }
 
-// dragonMaxRadius is the radius of the farthest dragon cell (a wing tip).
-var dragonMaxRadius = func() float64 {
-	maxR := 0.0
+// dragonMaxDistance is the distance of the farthest dragon cell.
+var dragonMaxDistance = func() float64 {
+	maxD := 0.0
 	for r, line := range dragonLines {
 		for c := 0; c < len(line); c++ {
-			if reg := dragonRegion(r, c); reg == regionDragon || reg == regionAccent {
-				maxR = math.Max(maxR, dragonRadius(r, c))
+			if dragonRegion(r, c) == regionDragon {
+				maxD = math.Max(maxD, portalDistance(r, c))
 			}
 		}
 	}
-	return maxR
+	return maxD
 }()
 
 func clampIntroStep(step int) int {
@@ -223,26 +175,20 @@ func dragonCellVisible(step, row, col int) bool {
 		return true
 	}
 	switch reg {
-	case regionStar:
-		return true
 	case regionRing:
 		k := step - introStepRingFrom + 1
 		if k <= 0 {
 			return false
 		}
 		return k >= introRingSteps || portalAngle(row, col) < 2*math.Pi*float64(k)/introRingSteps
-	case regionRune:
-		return step > introStepRunes || (step == introStepRunes && (row+col)%2 == 0)
-	case regionSwirl:
-		return step >= introStepRunes
-	case regionEye:
-		return step >= introStepEyes
-	case regionDragon, regionAccent:
+	case regionSparkle:
+		return step > introStepSparkles || (step == introStepSparkles && (row+col)%2 == 0)
+	case regionDragon:
 		k := step - introStepDragonFrom + 1
 		if k <= 0 {
 			return false
 		}
-		return k >= introDragonSteps || dragonRadius(row, col) <= dragonMaxRadius*float64(k)/introDragonSteps
+		return portalDistance(row, col) <= dragonMaxDistance*float64(k)/introDragonSteps
 	}
 	return false
 }
@@ -269,19 +215,17 @@ func DragonFrame(step int) string {
 
 func regionStyle(reg byte) (lipgloss.Style, bool) {
 	switch reg {
-	case regionStar:
+	case regionSparkle:
 		return PortalStarStyle, true
-	case regionRing, regionRune:
+	case regionRing:
 		return PortalStyle, true
-	case regionSwirl, regionEye, regionAccent:
-		return DragonEmberStyle, true
 	case regionDragon:
 		return DragonRedStyle, true
 	}
 	return lipgloss.Style{}, false
 }
 
-// RenderDragonFrame renders DragonFrame(step) with the direction A palette,
+// RenderDragonFrame renders DragonFrame(step) with the portal palette,
 // styling each run of same-region cells once. Blanks stay unstyled.
 func RenderDragonFrame(step int) string {
 	var b strings.Builder
@@ -379,4 +323,20 @@ func (m Model) handleIntroFrame(msg introFrameMsg) (tea.Model, tea.Cmd) {
 	}
 	m.introStep = clampIntroStep(msg.step)
 	return m, introTickCmd(m.introStep + 1)
+}
+
+// PrepareIntro readies a model that is about to be run (the Run entry points
+// call it before tea.NewProgram): when the entrance animation will play, the
+// welcome starts on frame 0 instead of the final art, so a WindowSizeMsg that
+// arrives before the first frame never flashes the full welcome. With
+// ATELIER_NO_ANIMATION set, or once settled, the model is returned unchanged.
+func (m Model) PrepareIntro() Model {
+	if m.introDone || introDisabledByEnv() {
+		return m
+	}
+	m.introStep = 0
+	if m.Width > 0 && m.Height > 0 && !m.welcomeFits() {
+		return m.settleIntro()
+	}
+	return m
 }

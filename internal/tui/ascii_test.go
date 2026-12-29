@@ -1,6 +1,7 @@
 package tui_test
 
 import (
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -74,30 +75,90 @@ func TestDragonDimensionConstants(t *testing.T) {
 	}
 }
 
-// --- Direction A: "El Portal del Dragon" (S3 / T5) ---------------------------
+// --- Original dragon inside the portal ring (S3 / T5, L16 + L17) -------------
 
-// TestDragonArtIsPortalDirection pins the approved direction A canvas
-// (design/isekai-theme/direction-a.txt): 29 rows x 92 cols, the dragon's eyes
-// inside the portal and the portal floor closing the bottom ring.
-func TestDragonArtIsPortalDirection(t *testing.T) {
-	if tui.DragonRows != 29 || tui.DragonCols != 92 {
-		t.Fatalf("DragonArt = %dx%d, want 29x92 (direction A)", tui.DragonRows, tui.DragonCols)
+const (
+	colorDragonRed = "#8B0000"
+	colorLavender  = "#b4befe"
+	// Portal ellipse centre (row, col) and semi-axes of the 46x100 canvas.
+	portalRowC, portalColC = 22.5, 49.5
+)
+
+// originalDragonLines loads testdata/original_dragon.txt, a byte copy of
+// design/isekai-theme/original-dragon.txt (the user's 42x100 dragon).
+func originalDragonLines(t *testing.T) []string {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(goldenDir, "original_dragon.txt"))
+	if err != nil {
+		t.Fatalf("read original dragon: %v", err)
 	}
-	lines := strings.Split(tui.DragonArt, "\n")
-	if !strings.Contains(lines[9], "(@)_(@)") {
-		t.Errorf("row 9 should hold the dragon eyes (@)_(@); got %q", lines[9])
+	s := strings.TrimRight(strings.ReplaceAll(string(raw), "\r\n", "\n"), "\n")
+	lines := strings.Split(s, "\n")
+	if len(lines) != 42 {
+		t.Fatalf("original dragon rows = %d, want 42", len(lines))
 	}
-	if !strings.Contains(lines[27], `\_______________________________/`) {
-		t.Errorf("row 27 should close the outer portal ring; got %q", lines[27])
+	return lines
+}
+
+// originalAt is the original dragon glyph shown at a cell of the 46-row
+// canvas (the dragon is offset by 2 blank rows), or ' '.
+func originalAt(orig []string, row, col int) byte {
+	if row < 2 || row-2 >= len(orig) || col >= len(orig[row-2]) {
+		return ' '
+	}
+	return orig[row-2][col]
+}
+
+// TestDragonArtIsOriginalDragonInPortal pins the approved art (L17): the
+// original dragon, unchanged, padded with 2 blank rows above and below, and
+// the portal ring + sparkles drawn only in cells the dragon leaves blank.
+// Every original dragon glyph is in place and is the only dragonRed cell.
+func TestDragonArtIsOriginalDragonInPortal(t *testing.T) {
+	if tui.DragonRows != 46 || tui.DragonCols != 100 {
+		t.Fatalf("DragonArt = %dx%d, want 46x100", tui.DragonRows, tui.DragonCols)
 	}
 	if strings.ContainsAny(tui.DragonArt, "\r\t") {
 		t.Error("DragonArt must not contain CR or TAB")
+	}
+	orig := originalDragonLines(t)
+	art := strings.Split(tui.DragonArt, "\n")
+	ring := 0
+	for r := range art {
+		for c := 0; c < len(art[r]); c++ {
+			o, got, color := originalAt(orig, r, c), art[r][c], tui.DragonCellColor(r, c)
+			switch {
+			case o != ' ':
+				if got != o {
+					t.Fatalf("cell (%d,%d) = %q, want original dragon glyph %q", r, c, got, o)
+				}
+				if color != colorDragonRed {
+					t.Errorf("dragon cell (%d,%d) %q color = %q, want %s", r, c, got, color, colorDragonRed)
+				}
+			case got == ' ':
+				if color != "" {
+					t.Errorf("blank cell (%d,%d) color = %q, want none", r, c, color)
+				}
+			default:
+				ring++
+				if color != colorLavender {
+					t.Errorf("portal cell (%d,%d) %q color = %q, want %s", r, c, got, color, colorLavender)
+				}
+			}
+		}
+	}
+	if ring == 0 {
+		t.Error("no portal ring cells found around the dragon")
+	}
+	for _, r := range []int{0, 1, 44, 45} {
+		if strings.TrimSpace(art[r]) == "" {
+			t.Errorf("padding row %d should carry the portal ring", r)
+		}
 	}
 }
 
 // TestDragonMaskGolden pins the per-cell region mask. Review
 // testdata/dragon_mask.golden side by side with the art when it changes.
-// Letters: s=star r=portal ring u=rune w=swirl e=eye a=ember accent d=dragon.
+// Letters: d=dragon (original art) r=portal ring s=sparkle.
 func TestDragonMaskGolden(t *testing.T) {
 	got := tui.DragonMask()
 	path := filepath.Join(goldenDir, "dragon_mask.golden")
@@ -132,18 +193,19 @@ func TestDragonMaskCoversArt(t *testing.T) {
 			if blankArt != blankMask {
 				t.Errorf("cell (%d,%d) art %q mask %q: blank mismatch", r, c, art[r][c], mask[r][c])
 			}
-			if !blankMask && !strings.ContainsRune("sruweads", rune(mask[r][c])) {
+			if !blankMask && !strings.ContainsRune("drs", rune(mask[r][c])) {
 				t.Errorf("cell (%d,%d): unknown region %q", r, c, mask[r][c])
+			}
+			if mask[r][c] == 's' && art[r][c] != '.' {
+				t.Errorf("cell (%d,%d) %q marked as sparkle; only '.' outside the dragon is", r, c, art[r][c])
 			}
 		}
 	}
 }
 
-// TestDragonCellColor checks the color map of direction A on representative
-// cells: dragonRed silhouette, dragonEmber eyes/fangs/nostrils/swirl, Lavender
-// portal rings, runes and stars, nothing for blanks.
+// TestDragonCellColor checks representative cells: dragonRed dragon, Lavender
+// ring and sparkles, nothing for blanks or out-of-range cells.
 func TestDragonCellColor(t *testing.T) {
-	const red, ember, lavender = "#8B0000", "#a83232", "#b4befe"
 	art := strings.Split(tui.DragonArt, "\n")
 	find := func(row int, s string) int {
 		c := strings.Index(art[row], s)
@@ -157,22 +219,13 @@ func TestDragonCellColor(t *testing.T) {
 		row, col int
 		want     string
 	}{
-		{"star top row", 0, find(0, "."), lavender},
-		{"star corner", 1, 2, lavender},
-		{"outer ring left", 14, 3, lavender},
-		{"inner ring left", 14, 9, lavender},
-		{"outer ring right (mirror of col 3 about axis 45)", 14, 87, lavender},
-		{"portal floor", 27, 40, lavender},
-		{"rune", 9, find(9, "x"), lavender},
-		{"eye", 9, find(9, "(@)") + 1, ember},
-		{"nostril", 11, find(11, "o o"), ember},
-		{"fang", 13, find(13, "v V v") + 2, ember},
-		{"fang tip", 14, find(14, "^"), ember},
-		{"swirl", 21, find(21, "~"), ember},
-		{"wing tip", 1, 15, red},
-		{"wing edge", 2, 15, red},
-		{"head", 7, find(7, "|_ _ _|"), red},
-		{"claw", 19, find(19, "vVv"), red},
+		{"ring top rune", 0, find(0, "ooooooo"), colorLavender},
+		{"ring left", 18, find(18, "|"), colorLavender},
+		{"ring bottom", 45, find(45, "----"), colorLavender},
+		{"sparkle", 2, find(2, "."), colorLavender},
+		{"dragon head", 16, find(16, "@"), colorDragonRed},
+		{"dragon ':' next to ring (row 3 col 69)", 3, 69, colorDragonRed},
+		{"dragon tail", 26, find(26, "@@@@@@@@@@@@@@+:"), colorDragonRed},
 		{"blank", 10, 20, ""},
 	}
 	for _, tc := range cases {
@@ -180,78 +233,131 @@ func TestDragonCellColor(t *testing.T) {
 			t.Errorf("%s (%d,%d %q): color = %q, want %q", tc.name, tc.row, tc.col, art[tc.row][tc.col], got, tc.want)
 		}
 	}
-	if got := tui.DragonCellColor(-1, 0); got != "" {
-		t.Errorf("out of range cell color = %q, want empty", got)
+	for _, rc := range [][2]int{{-1, 0}, {0, -1}, {tui.DragonRows, 0}, {0, tui.DragonCols}} {
+		if got := tui.DragonCellColor(rc[0], rc[1]); got != "" {
+			t.Errorf("out of range cell %v color = %q, want empty", rc, got)
+		}
 	}
 }
 
-// TestDragonFrame_DeterministicMonotonicAndFinal covers the entrance storyboard
-// contract: frames are pure, each frame reveals a superset of the previous one,
-// frame 0 shows only the starfield, and the final frame is the full art.
+// portalAngle is the clockwise angle of a cell around the portal centre, 0 at
+// the top, measured on the ellipse-normalised canvas.
+func portalAngle(row, col int) float64 {
+	dx := (float64(col) - portalColC) / portalColC
+	dy := (float64(row) - portalRowC) / portalRowC
+	a := math.Atan2(dx, -dy)
+	if a < 0 {
+		a += 2 * math.Pi
+	}
+	return a
+}
+
+// portalDistance is the ellipse-normalised distance from the portal centre.
+func portalDistance(row, col int) float64 {
+	return math.Hypot((float64(col)-portalColC)/portalColC, (float64(row)-portalRowC)/portalRowC)
+}
+
+// TestDragonFrame_DeterministicMonotonicAndFinal covers the storyboard:
+// frame 0 is blank; the ring traces clockwise from the top around the portal
+// centre within the first 6 frames; sparkles appear once the ring is whole;
+// the dragon is revealed from the portal centre outward after the sparkles;
+// frames only ever grow and the final frame is exactly DragonArt.
 func TestDragonFrame_DeterministicMonotonicAndFinal(t *testing.T) {
 	steps := tui.DragonIntroSteps
-	if steps < 6 {
-		t.Fatalf("DragonIntroSteps = %d, want >= 6 (storyboard has 6 beats)", steps)
-	}
 	mask := strings.Split(tui.DragonMask(), "\n")
+	type phase struct{ first, full int }
+	phases := map[byte]*phase{'r': {-1, -1}, 's': {-1, -1}, 'd': {-1, -1}}
 	prev := ""
 	for s := 0; s < steps; s++ {
 		f := tui.DragonFrame(s)
 		if f != tui.DragonFrame(s) {
 			t.Fatalf("DragonFrame(%d) is not deterministic", s)
 		}
-		if strings.Count(f, "\n")+1 != tui.DragonRows {
-			t.Fatalf("DragonFrame(%d) rows = %d, want %d", s, strings.Count(f, "\n")+1, tui.DragonRows)
+		fl := strings.Split(f, "\n")
+		if len(fl) != tui.DragonRows {
+			t.Fatalf("DragonFrame(%d) rows = %d, want %d", s, len(fl), tui.DragonRows)
+		}
+		art := strings.Split(tui.DragonArt, "\n")
+		shown := map[byte]int{}
+		total := map[byte]int{}
+		maxAngle, minHiddenAngle := -1.0, 99.0
+		maxDist, minHiddenDist := -1.0, 99.0
+		for r := range fl {
+			if len(fl[r]) != tui.DragonCols {
+				t.Fatalf("DragonFrame(%d) row %d width = %d, want %d", s, r, len(fl[r]), tui.DragonCols)
+			}
+			for c := range fl[r] {
+				reg := mask[r][c]
+				if reg == ' ' {
+					continue
+				}
+				total[reg]++
+				vis := fl[r][c] != ' '
+				if vis && fl[r][c] != art[r][c] {
+					t.Fatalf("frame %d cell (%d,%d) = %q, want %q", s, r, c, fl[r][c], art[r][c])
+				}
+				if vis {
+					shown[reg]++
+				}
+				switch {
+				case reg == 'r' && vis:
+					maxAngle = math.Max(maxAngle, portalAngle(r, c))
+				case reg == 'r':
+					minHiddenAngle = math.Min(minHiddenAngle, portalAngle(r, c))
+				case reg == 'd' && vis:
+					maxDist = math.Max(maxDist, portalDistance(r, c))
+				case reg == 'd':
+					minHiddenDist = math.Min(minHiddenDist, portalDistance(r, c))
+				}
+			}
+		}
+		if maxAngle >= minHiddenAngle {
+			t.Errorf("frame %d: ring not traced clockwise from the top (visible up to %.3f rad, hidden from %.3f)", s, maxAngle, minHiddenAngle)
+		}
+		if maxDist >= minHiddenDist {
+			t.Errorf("frame %d: dragon not revealed from the portal centre outward (visible up to %.3f, hidden from %.3f)", s, maxDist, minHiddenDist)
+		}
+		for reg, p := range phases {
+			if p.first < 0 && shown[reg] > 0 {
+				p.first = s
+			}
+			if p.full < 0 && shown[reg] == total[reg] {
+				p.full = s
+			}
 		}
 		if s > 0 {
-			pl, fl := strings.Split(prev, "\n"), strings.Split(f, "\n")
+			pl := strings.Split(prev, "\n")
 			for r := range pl {
-				if len(fl[r]) != tui.DragonCols {
-					t.Fatalf("DragonFrame(%d) row %d width = %d, want %d", s, r, len(fl[r]), tui.DragonCols)
-				}
 				for c := range pl[r] {
 					if pl[r][c] != ' ' && fl[r][c] != pl[r][c] {
 						t.Fatalf("frame %d hides cell (%d,%d) revealed by frame %d", s, r, c, s-1)
 					}
 				}
 			}
-			if f == prev && s < steps-1 && s != steps-2 {
+			if f == prev {
 				t.Errorf("frame %d reveals nothing new over frame %d", s, s-1)
 			}
 		}
 		prev = f
 	}
-	// F1: only stars.
-	f0 := strings.Split(tui.DragonFrame(0), "\n")
-	for r := range f0 {
-		for c := range f0[r] {
-			if f0[r][c] != ' ' && mask[r][c] != 's' {
-				t.Fatalf("frame 0 shows non-star cell (%d,%d) region %q", r, c, mask[r][c])
-			}
-		}
+	if strings.TrimSpace(tui.DragonFrame(0)) != "" {
+		t.Error("frame 0 must be blank")
 	}
-	if !strings.Contains(tui.DragonFrame(0), ".") {
-		t.Error("frame 0 should show the starfield")
+	ring, spark, dragon := phases['r'], phases['s'], phases['d']
+	if ring.first != 1 || ring.full > 6 {
+		t.Errorf("ring traced over steps %d..%d, want it to start at 1 and close by 6", ring.first, ring.full)
+	}
+	if spark.first <= ring.full {
+		t.Errorf("sparkles appear at step %d, want after the ring closes at %d", spark.first, ring.full)
+	}
+	if dragon.first <= spark.full {
+		t.Errorf("dragon appears at step %d, want after all sparkles (step %d)", dragon.first, spark.full)
 	}
 	if got := tui.DragonFrame(steps - 1); got != tui.DragonArt {
 		t.Error("final frame must equal DragonArt")
 	}
 	if tui.DragonFrame(steps+5) != tui.DragonArt || tui.DragonFrame(-3) != tui.DragonFrame(0) {
 		t.Error("out-of-range steps must clamp to the first/final frame")
-	}
-	// The eyes appear before the rest of the silhouette (F4 before F5).
-	eyesAt, wingAt := -1, -1
-	for s := 0; s < steps; s++ {
-		l := strings.Split(tui.DragonFrame(s), "\n")
-		if eyesAt < 0 && strings.Contains(l[9], "(@)_(@)") {
-			eyesAt = s
-		}
-		if wingAt < 0 && l[1][15] == '_' {
-			wingAt = s
-		}
-	}
-	if !(eyesAt > 0 && wingAt > eyesAt) {
-		t.Errorf("eyes revealed at step %d, wing tip at step %d; want eyes first", eyesAt, wingAt)
 	}
 }
 

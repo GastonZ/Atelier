@@ -114,8 +114,8 @@ func (m Model) renderSmallFallback() string {
 	enterHint := HintStyle.Render("presioná Enter para cruzar a tus mundos")
 
 	// The call to action belongs here too. Small windows are common (a 120x40
-	// terminal fits the portal, but split panes often do not) — hiding the most
-	// important action behind a resize would lose exactly the people this
+	// terminal is too short for the portal, and so are most split panes) —
+	// hiding the most important action behind a resize would lose exactly the people this
 	// screen exists for.
 	lines := []string{tagline, note, ""}
 	if m.setupConfigured() && m.firstRun() {

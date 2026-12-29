@@ -43,8 +43,8 @@ var (
 	DragonEmberStyle = lipgloss.NewStyle().Foreground(lipgloss.Color(dragonEmber))
 )
 
-// Portal styles for the welcome art (direction A): rings and runes in
-// Catppuccin Lavender, background stars in faint Lavender.
+// Portal styles for the welcome art: the rune ring in Catppuccin Lavender,
+// the sparkles around the dragon in faint Lavender.
 var (
 	PortalStyle     = lipgloss.NewStyle().Foreground(lipgloss.Color(cLavender))
 	PortalStarStyle = lipgloss.NewStyle().Foreground(lipgloss.Color(cLavender)).Faint(true)

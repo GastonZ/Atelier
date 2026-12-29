@@ -494,6 +494,7 @@ func (m Model) handleReplayTick() (tea.Model, tea.Cmd) {
 // Called by cmd/atelier/main.go after wiring the registry and actions.
 func Run(reg registry.Registry, op actions.Opener, cb actions.Clipboard) error {
 	m := New(reg, op, cb)
+	m = m.PrepareIntro()
 	p := tea.NewProgram(m, tea.WithAltScreen())
 	_, err := p.Run()
 	return err
@@ -512,6 +513,7 @@ func RunWithMonitor(
 	cfg config.AtelierConfig,
 ) error {
 	m := NewWithMonitor(reg, op, cb, scanner, watcher, prices, cfg)
+	m = m.PrepareIntro()
 	p := tea.NewProgram(m, tea.WithAltScreen())
 	_, err := p.Run()
 	return err
@@ -540,6 +542,7 @@ func RunWithDailyPack(
 	m = InjectAudio(m, an)
 	m = m.WithSetup(ProductionSetupDeps())
 	m = m.LoadSetupState()
+	m = m.PrepareIntro()
 	p := tea.NewProgram(m, tea.WithAltScreen())
 	_, err := p.Run()
 	return err

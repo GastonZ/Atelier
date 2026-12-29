@@ -67,7 +67,7 @@ func TestWelcomeShowsCardWhenPlaying(t *testing.T) {
 	m := tui.New(nil, nil, nil)
 	m.Screen = tui.ScreenWelcome
 	m.Width = 120
-	m.Height = 50
+	m.Height = 60 // the full welcome (where the card lives) needs DragonRows+7 = 53 rows
 	m = tui.SetCurrentTrackForTest(m, nowplaying.Track{
 		Title:   "Lo-fi beats",
 		Source:  "Spotify",

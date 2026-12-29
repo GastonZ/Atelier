@@ -1,6 +1,6 @@
 package tui_test
 
-// Rendering check for the direction A palette (S3 / T5). Tests normally run
+// Rendering check for the portal palette (S3 / T5). Tests normally run
 // without a color profile, so this one forces TrueColor to see the escapes.
 
 import (
@@ -19,8 +19,7 @@ func TestRenderDragonFrame_UsesRegionPalette(t *testing.T) {
 
 	final := tui.RenderDragonFrame(tui.DragonIntroSteps - 1)
 	for name, sgr := range map[string]string{
-		"dragonRed #8B0000":   "38;2;139;0;0",
-		"dragonEmber #a83232": "38;2;168;50;50",
+		"dragonRed #8B0000": "38;2;139;0;0",
 		// colorful rounds 0xb4 to 179, so match the green/blue channels.
 		"Lavender #b4befe": ";190;254m",
 	} {
@@ -28,11 +27,15 @@ func TestRenderDragonFrame_UsesRegionPalette(t *testing.T) {
 			t.Errorf("final frame has no %s foreground (%s)", name, sgr)
 		}
 	}
-	if row0 := strings.Split(final, "\n")[0]; !strings.Contains(row0, "\x1b[2;38;2;") {
-		t.Errorf("stars should be rendered faint Lavender; row 0 = %q", row0)
+	// The original dragon was all dragonRed; no ember accents any more.
+	if strings.Contains(final, "38;2;168;50;50") {
+		t.Error("final frame must not use dragonEmber: the original dragon is all dragonRed")
 	}
-	if strings.Contains(tui.RenderDragonFrame(0), "38;2;139;0;0") {
-		t.Error("frame 0 (starfield) must not draw the dragon")
+	if row2 := strings.Split(final, "\n")[2]; !strings.Contains(row2, "\x1b[2;38;2;") {
+		t.Errorf("sparkles should be rendered faint Lavender; row 2 = %q", row2)
+	}
+	if f0 := tui.RenderDragonFrame(0); strings.Contains(f0, "\x1b[") || strings.TrimSpace(f0) != "" {
+		t.Error("frame 0 must be blank")
 	}
 	if got := stripANSI(final); got != tui.DragonArt {
 		t.Error("final rendered frame, without escapes, must equal DragonArt")

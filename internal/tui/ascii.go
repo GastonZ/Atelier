@@ -1,6 +1,7 @@
 // Dragon ASCII art for atelier Mission Control welcome screen.
-// Source: design/isekai-theme/direction-a.txt, "El Portal del Dragon" (approved
-// direction A, S3/T5): 29 lines x 92 cols, 7-bit ASCII, LF endings.
+// Source: design/isekai-theme/direction-original-portal.txt (approved by the
+// user, S3/T5 L17): the user's original dragon, unchanged, inside an elliptical
+// rune portal ring. 46 lines x 100 cols, 7-bit ASCII, LF endings.
 //
 // This file is BRAND-ONLY. The dragon is identity, not a UI component.
 // It appears once on the welcome screen and never in interactive widgets.
@@ -18,41 +19,111 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
-// DragonArt is the welcome-screen art: a double portal ring with a rune band and
-// the dragon crossing it towards the viewer (wings in front of the frame, head
-// and claws coming out of the vortex).
-// Canvas: 29 lines x 92 columns. 7-bit ASCII only (no backticks). Trailing
+// DragonArt is the welcome-screen art: the original dragon (originalDragonArt)
+// padded with 2 blank rows above and below, with an elliptical rune portal
+// ring and sparkles drawn only in the cells the dragon leaves blank.
+// Canvas: 46 lines x 100 columns. 7-bit ASCII only (no backticks). Trailing
 // spaces are significant: every line is padded to the same width.
-// Contents copied byte-exact from design/isekai-theme/direction-a.txt.
-const DragonArt = `          .              .                    *                   .             .           
-  *            __                                                         __            *   
-               \ '-._                                                 _.-' /                
-                \    '-._                                         _.-'    /                 
-                 \  \    '-._                                 _.-'    /  /                  
-                __\  \  \    '-._       /\       /\       _.-'    /  /  /__                 
-             __/   \  \  \  \    '-._  /  \     /  \  _.-'    /  /  /  /   \__              
-           _/       \  \  \  \  \   '-|   |_ _ _|   |-'   /  /  /  /  /       \_            
-         _/    * __/ \/\ /\ /\ /\  \   |   \   /   |   /  /\ /\ /\ /\/ \__ +    \_          
-       _/  x   _/       \/  \/  \/  \  \_ (@)_(@) _/  /  \/  \/  \/       \_   x  \_        
-      /      _/                      \   \       /   /                      \_      \       
-     /  +   /                         \   \ o o /   /                         \   *  \      
-    /      /                           \   \___/   /                           \      \     
-    /  o  /                             \  v V v  /                             \  o  \     
-   |     |                               \ ^ ^ ^ /                               |     |    
-.  |  *  |                               /\_ _ _/\                               |  +  |   .
-   |     |                              /         \                              |     |    
-    \  x  \                        _   /           \   _                        /  x  /     
-    \      \                      / \_/             \_/ \                      /      /     
-     \  +   \_                   /vVv                 vVv\                   _/   *  /      
-      \_      \_                                                           _/      _/       
-        \_ o    \__                   ~  ~~~  ~                         __/    o _/         
-          \_   *   \___                 ~~ ~~                       ___/   +   _/           
-            \__        \_____              ~                  _____/        __/             
-               \__  x        \_______________________________/        x  __/                
-                  \____   +                                     *   ____/                   
-                       \_____   o     *      x      +     o   _____/                        
-                             \_______________________________/                              
-   .                                                                                     +  `
+// Contents copied byte-exact (LF endings) from
+// design/isekai-theme/direction-original-portal.txt.
+const DragonArt = `                                       -----------ooooooo----                                       
+                                --------                    --------                                
+                           ::::::       .    .   .    .    .       ::::::                           
+                        ::::        .                          .     :+ ::::                        
+                     ::::      .                                    #-     ::::                     
+                  +++      .                                      %%    .     -*::                  
+                ++     .                                       =@%         :#%    ::                
+             :::    .                                       -%@#: =      +@%:  .    +++             
+            ::                                           -%@@++%#     +@@%:           ++            
+          ::    .                                    :#@@@@@@#    :*@@%-           .    +:          
+         ::  .                                   =#@@@%+-     -#@@@#: :-=             .  ::         
+       ::                                    -#@@@%=     =#@@@@@@@%@#=                     ::       
+      ::   .                               #=      -#@@@@@@@@@@*:                       .   ::      
+     ::                                   :-+%@@@@@@%%#+-                                    ::     
+    ::   .                            +@@@@@@#+-       -+ %@@@@%*=:                       .   ::    
+    :                              +@@@@%- :=*###%%%@@@# :@@@@@@@@@@@#=-                       :    
+   :   .                         *@@@% #@@@@@@@@@@@@@@:                                     .   :   
+  |:                           :@@@@%@@@@@@@@@@@@@%=  --  :#@@@*-                               :|  
+  |   .                       +@@@@@@@@@@@%#*+-:   +@@@@@%-  +@@@@@+                         .   |  
+ ||                          *@@@@@#- :=+=:     :=%@@@@@@@@@=  =@@@@@#                           || 
+ o   .                      +@@@#:#@@@@@@@@@@%+ +#:  :#@@@@@@@:  #@@@@@#                      .   | 
+ o                         :@@# =@@@@@@*       - =@@%-  -%@@@@@#  -@@@@@@-                        | 
+ o                        :@@=  @@@@@=   -@@@@*   +@@@@+  :%@@@@%   @@@@@@#                   .   o 
+ |   .                   :@@- :@@@@@-   #@@@@@@@:  @- @@@=  -@@@@@   @@-%@@@                      o 
+ |                      *@@%%@@@@@@#   +@@@@@@@@=  *   =@@%   %@@@@  -@@%  :##                    o 
+ |   .               -#@@@@@@@@@@@@+   *@@@@@@@@-       :@@@:  #@@@@  +@@@:                   .   o 
+ ||              @@@@@@@@@@@@@@+:       #@@@@@@%          @@@   %@@@=  @@@%                      || 
+  |   .         -@@@-%@@@@@@@@%          :@@@@#           =@@%  :@@@@  =@@@*                 .   |  
+  |:            -@@@@@@@@@@# +%@#:   :=%@@@@#              %@@*  +@@@- :@@@@:                   :|  
+   :   .        :@@@@@@@## :     =%@@@@@%+:                #@@@  :@@@+  @@@@#               .   :   
+    :            %@%=@+:-        *@@*:                     *@#@-  @@@*  @@@@%                  :    
+    ::   .                    :@%:                         ** @+  %@@*  @@+#@#            .   ::    
+     ::                     :#+                            +- @#  @@@+ :@@@  --              ::     
+      ::   .               :=                              :  @*  @@@= +@@@:            .   ::      
+       ::                                                    :@- -@@@  @@@@                ::       
+         ::  .                                               #@: *@@+ +@@@#           .  ::         
+          :+    .                                           -@+ -@@@ -@@@@-        .    ::          
+            ++                                              %%  %@@  @@=@%            ::            
+             +++    .                                      #%  #@@  @@# @*     .    :::             
+                ::     .                                  ##  %@% -@@@:  +  .     ++                
+                  :::      .                             %= :@@+ =@@@-  .      +++                  
+                     ::::      .                       =*  *@#   @@@:      ::::                     
+                        ::::        .                :-  +@+   .=@+     ::::                        
+                           ::::::       .    .    .   :+=  .    *- ::::::                           
+                                --------                    --------                                
+                                       ----ooooooo-----------                                       `
+
+// originalDragonArt is the user's original 42x100 dragon (design/isekai-theme/
+// original-dragon.txt, the welcome art before the portal). It sits at row
+// offset dragonRowOffset inside DragonArt; intro.go uses it to tell the
+// dragon's cells from the portal's, so the dragon keeps its exact shape and
+// its single dragonRed color.
+const originalDragonArt = `                                                                       :                            
+                                                                     :+                             
+                                                                    #-                              
+                                                                  %%          -*                    
+                                                               =@%         :#%                      
+                                                            -%@#: =      +@%:                       
+                                                         -%@@++%#     +@@%:                         
+                                                     :#@@@@@@#    :*@@%-                            
+                                                 =#@@@%+-     -#@@@#: :-=                           
+                                             -#@@@%=     =#@@@@@@@%@#=                              
+                                           #=      -#@@@@@@@@@@*:                                   
+                                          :-+%@@@@@@%%#+-                                           
+                                      +@@@@@@#+-       -+ %@@@@%*=:                                 
+                                   +@@@@%- :=*###%%%@@@# :@@@@@@@@@@@#=-                            
+                                 *@@@% #@@@@@@@@@@@@@@:                                             
+                               :@@@@%@@@@@@@@@@@@@%=  --  :#@@@*-                                   
+                              +@@@@@@@@@@@%#*+-:   +@@@@@%-  +@@@@@+                                
+                             *@@@@@#- :=+=:     :=%@@@@@@@@@=  =@@@@@#                              
+                            +@@@#:#@@@@@@@@@@%+ +#:  :#@@@@@@@:  #@@@@@#                            
+                           :@@# =@@@@@@*       - =@@%-  -%@@@@@#  -@@@@@@-                          
+                          :@@=  @@@@@=   -@@@@*   +@@@@+  :%@@@@%   @@@@@@#                         
+                         :@@- :@@@@@-   #@@@@@@@:  @- @@@=  -@@@@@   @@-%@@@                        
+                        *@@%%@@@@@@#   +@@@@@@@@=  *   =@@%   %@@@@  -@@%  :##                      
+                     -#@@@@@@@@@@@@+   *@@@@@@@@-       :@@@:  #@@@@  +@@@:                         
+                 @@@@@@@@@@@@@@+:       #@@@@@@%          @@@   %@@@=  @@@%                         
+                -@@@-%@@@@@@@@%          :@@@@#           =@@%  :@@@@  =@@@*                        
+                -@@@@@@@@@@# +%@#:   :=%@@@@#              %@@*  +@@@- :@@@@:                       
+                :@@@@@@@## :     =%@@@@@%+:                #@@@  :@@@+  @@@@#                       
+                 %@%=@+:-        *@@*:                     *@#@-  @@@*  @@@@%                       
+                              :@%:                         ** @+  %@@*  @@+#@#                      
+                            :#+                            +- @#  @@@+ :@@@  --                     
+                           :=                              :  @*  @@@= +@@@:                        
+                                                             :@- -@@@  @@@@                         
+                                                             #@: *@@+ +@@@#                         
+                                                            -@+ -@@@ -@@@@-                         
+                                                            %%  %@@  @@=@%                          
+                                                           #%  #@@  @@# @*                          
+                                                          ##  %@% -@@@:  +                          
+                                                         %= :@@+ =@@@-                              
+                                                       =*  *@#   @@@:                               
+                                                     :-  +@+    =@+                                 
+                                                      :+=       *-                                  `
+
+// dragonRowOffset is the number of blank padding rows above the original
+// dragon inside DragonArt.
+const dragonRowOffset = 2
 
 // DragonRows is the line count of DragonArt, computed at init from the const.
 // Used by view.go to decide whether the terminal is large enough for the full welcome.

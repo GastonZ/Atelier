@@ -33,7 +33,7 @@ func TestView(t *testing.T) {
 		{
 			name:            "large terminal triggers full welcome branch",
 			width:           120,
-			height:          50,
+			height:          60,
 			wantTagline:     true,
 			wantDragon:      true,
 			wantMissionCtrl: true,
