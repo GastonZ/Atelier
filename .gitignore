@@ -44,3 +44,6 @@ Thumbs.db
 
 # Dragon source — already embedded verbatim in internal/tui/ascii.go
 dragon_atelier_ascii.txt
+
+# Local ODD work trackers (may contain private context; mirrored in Engram)
+/odd/
