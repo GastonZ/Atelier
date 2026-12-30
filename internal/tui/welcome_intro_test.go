@@ -153,7 +153,7 @@ func TestIntro_ExistingKeysStillWorkDuringAnimation(t *testing.T) {
 
 func TestIntro_NotRunOnSmallTerminal(t *testing.T) {
 	t.Setenv("ATELIER_NO_ANIMATION", "")
-	for _, size := range [][2]int{{50, 20}, {tui.DragonCols - 1, 60}, {120, tui.DragonRows + 6}} {
+	for _, size := range [][2]int{{50, 20}, {tui.DragonCols - 1, 60}, {120, 48}} {
 		m, next := startIntro(t, newTestModel(t), size[0], size[1])
 		if next != nil || tui.IntroAnimatingForTest(m) {
 			t.Errorf("%dx%d: animation ran on a terminal too small for the art", size[0], size[1])
@@ -210,26 +210,27 @@ func TestIntro_OptOutEnvShowsFinalFrame(t *testing.T) {
 }
 
 // TestWelcome_FallbackThresholds pins the size gate derived from the art:
-// full welcome needs DragonCols columns and DragonRows+7 rows (+2 more when
-// the setup call to action is shown); one less in either axis falls back.
+// the full welcome needs DragonCols columns and, with the portal ring rows
+// cropped away, the 42 dragon rows + 7 text rows (+2 more when the setup call
+// to action is shown); one less in either axis falls back.
 func TestWelcome_FallbackThresholds(t *testing.T) {
 	full := func(m tui.Model, w, h int) bool {
 		m, _ = dispatchKey(t, m, tea.WindowSizeMsg{Width: w, Height: h})
 		return strings.Contains(m.View(), dragonMarker)
 	}
-	w, h := tui.DragonCols, tui.DragonRows+7
+	w, h := tui.DragonCols, 42+7
 	if !full(newTestModel(t), w, h) {
 		t.Errorf("%dx%d should show the full welcome", w, h)
 	}
 	if full(newTestModel(t), w-1, h) || full(newTestModel(t), w, h-1) {
 		t.Errorf("one cell under %dx%d should fall back to text", w, h)
 	}
-	// The documented minimum (README): 100x53 for the 46x100 art.
-	if w != 100 || h != 53 {
-		t.Errorf("full welcome threshold = %dx%d, want 100x53 (update the README)", w, h)
+	// The documented minimum (README): 100x49 (dragon rows only).
+	if w != 100 || h != 49 {
+		t.Errorf("full welcome threshold = %dx%d, want 100x49 (update the README)", w, h)
 	}
 	if full(newTestModel(t), 120, 40) {
-		t.Error("120x40 is too short for the 46-row art and must fall back to text")
+		t.Error("120x40 is too short even for the 42-row dragon and must fall back to text")
 	}
 	// With the setup call to action the block is two rows taller.
 	sm := setupModel(t, &recordingExecutor{}, stubRunner{})

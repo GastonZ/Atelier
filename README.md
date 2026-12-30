@@ -49,7 +49,7 @@ A breakdown of what your AI tooling is costing you on disk: the Engram database,
 An ambient card on the welcome screen showing the track currently playing on your system — title, artist and source — read from the Windows **System Media Transport Controls** (the same source that powers the OS media flyout), so Spotify and browser audio are reported uniformly. Beside it, a **real-time waveform** driven by **WASAPI loopback capture + FFT**: the bars react to the actual sound coming out of your speakers, in dragon colours. Pure Go, no CGO.
 
 ### 🐉 Crafted, degradation-aware UI
-The welcome screen shows the original ASCII dragon, in dragon red, emerging from a portal: an elliptical rune ring in Catppuccin Lavender with faint sparkles around the dragon. On start it plays a short entrance (~1.3 s): the ring traces itself around the portal, the sparkles appear, and the dragon is revealed from the centre of the portal outward, then the tagline and hints. Any key skips straight to the final frame (and still does what it normally does). Set `ATELIER_NO_ANIMATION=1` to always start on the final frame. Catppuccin Mocha palette with custom dragon-brand accents, and a graceful text-only fallback (never animated) when the terminal is too small for the full art.
+The welcome screen shows the original ASCII dragon, in dragon red, emerging from a portal: an elliptical rune ring in Catppuccin Lavender with faint sparkles around the dragon. On start it plays a short entrance (~1.3 s): the ring traces itself around the portal, the sparkles appear, and the dragon is revealed from the centre of the portal outward, then the tagline and hints. Any key skips straight to the final frame (and still does what it normally does). Set `ATELIER_NO_ANIMATION=1` to always start on the final frame. Catppuccin Mocha palette with custom dragon-brand accents, and an art that adapts to the terminal height (portal ring rows are cropped on shorter terminals, never the dragon), with a graceful text-only fallback (never animated) when even the dragon alone does not fit.
 
 ## Keybindings
 
@@ -195,7 +195,7 @@ dragon_atelier version     # print version and exit
 dragon_atelier help        # usage
 ```
 
-> Terminals smaller than 100×53 (100×55 while the first-run setup call to action is shown) get a text-only fallback. Resize for the full portal.
+> The welcome art adapts to the terminal height: the full portal ring shows from 100×53 (100×55 while the first-run setup call to action is shown); on shorter terminals the ring's top and bottom rows are cropped, never the dragon. The minimum for the art is 100×49 (100×51 with the setup call to action); smaller terminals get a text-only fallback.
 >
 > The welcome entrance animation can be turned off with the `ATELIER_NO_ANIMATION=1` environment variable (for example `$env:ATELIER_NO_ANIMATION = "1"` in PowerShell, or `ATELIER_NO_ANIMATION=1 ./dragon_atelier`).
 

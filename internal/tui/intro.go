@@ -260,6 +260,55 @@ func RenderDragonFrame(step int) string {
 	return b.String()
 }
 
+// --- Adaptive height (L18) ---------------------------------------------------
+
+// DragonMinRows is the fewest art rows the welcome ever shows: the rows of the
+// original dragon. Only the portal ring rows above and below it are cropped.
+var DragonMinRows = len(originalLines)
+
+// dragonCrop returns how many art rows to drop from the top and the bottom so
+// the art fits in maxRows: symmetric, the odd row from the bottom, never a
+// row of the original dragon (so never fewer than DragonMinRows rows).
+func dragonCrop(maxRows int) (top, bottom int) {
+	maxTop := dragonRowOffset
+	maxBottom := len(dragonLines) - dragonRowOffset - len(originalLines)
+	extra := len(dragonLines) - maxRows
+	if extra <= 0 {
+		return 0, 0
+	}
+	if extra > maxTop+maxBottom {
+		extra = maxTop + maxBottom
+	}
+	top = min(extra/2, maxTop)
+	bottom = extra - top
+	if bottom > maxBottom {
+		top, bottom = extra-maxBottom, maxBottom
+	}
+	return top, bottom
+}
+
+// cropFrameRows drops the cropped rows from a rendered frame grid (plain or
+// colored: every row is one line, styles never span a newline).
+func cropFrameRows(frame string, maxRows int) string {
+	top, bottom := dragonCrop(maxRows)
+	if top == 0 && bottom == 0 {
+		return frame
+	}
+	lines := strings.Split(frame, "\n")
+	return strings.Join(lines[top:len(lines)-bottom], "\n")
+}
+
+// DragonFrameFit is DragonFrame(step) cropped to at most maxRows rows (never
+// below DragonMinRows); the final step is DragonArt cropped the same way.
+func DragonFrameFit(step, maxRows int) string {
+	return cropFrameRows(DragonFrame(step), maxRows)
+}
+
+// RenderDragonFrameFit is RenderDragonFrame(step) cropped like DragonFrameFit.
+func RenderDragonFrameFit(step, maxRows int) string {
+	return cropFrameRows(RenderDragonFrame(step), maxRows)
+}
+
 // --- Bubble Tea wiring -------------------------------------------------------
 
 // introFrameMsg asks the model to show animation frame step.
@@ -306,9 +355,17 @@ func (m Model) welcomeChromeRows() int {
 	return rows
 }
 
-// welcomeFits reports whether the terminal can hold the full welcome block.
+// welcomeArtRows is the height available to the art: the terminal height
+// minus the text rows under it. The art is cropped to it (dragonCrop).
+func (m Model) welcomeArtRows() int {
+	return m.Height - m.welcomeChromeRows()
+}
+
+// welcomeFits reports whether the terminal can hold the full welcome block
+// with the art cropped as far as it goes (the original dragon rows only):
+// 100x49, or 100x51 with the setup call to action.
 func (m Model) welcomeFits() bool {
-	return m.Width >= DragonCols && m.Height >= DragonRows+m.welcomeChromeRows()
+	return m.Width >= DragonCols && m.welcomeArtRows() >= DragonMinRows
 }
 
 // handleIntroFrame advances the entrance animation. It never runs when the

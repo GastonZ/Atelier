@@ -126,7 +126,8 @@ const originalDragonArt = `                                                     
 const dragonRowOffset = 2
 
 // DragonRows is the line count of DragonArt, computed at init from the const.
-// Used by view.go to decide whether the terminal is large enough for the full welcome.
+// On shorter terminals the welcome crops the portal ring rows (intro.go
+// dragonCrop) down to DragonMinRows, the original dragon's rows.
 var DragonRows = strings.Count(DragonArt, "\n") + 1
 
 // DragonCols is the width of the first line of DragonArt, computed at init.

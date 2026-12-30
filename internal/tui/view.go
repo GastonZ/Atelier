@@ -75,8 +75,10 @@ func (m Model) viewWelcome() string {
 // portal + dragon art (per-region palette) + tagline + subtitle + hints.
 // While the entrance animation runs, the art shows the current frame and the
 // text rows stay blank (same height, so nothing jumps when they appear).
+// The art is cropped to the rows the text leaves free (portal ring rows only,
+// never the dragon), re-evaluated on every render so resizing adapts live.
 func (m Model) renderFullWelcome() string {
-	art := RenderDragonFrame(m.introStep)
+	art := RenderDragonFrameFit(m.introStep, m.welcomeArtRows())
 	tagline := TaglineStyle.Render("Dragon Atelier")
 	subtitle := SubtitleStyle.Render("Portal entre mundos para tus agentes")
 	hint := HintStyle.Render("q: volver a tu mundo")
